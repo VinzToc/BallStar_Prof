@@ -3,7 +3,7 @@ importScripts('version.js');
    Pour publier une mise à jour : changer VERSION ci-dessous (et APP_VERSION dans version.js). */
 const VERSION=APP_VERSION;
 const CACHE='ballstar-prof-'+VERSION;
-const CORE=['fonts/fonts.css','fonts/lilita-one-latin-400-normal.woff2','fonts/nunito-latin-600-normal.woff2','fonts/nunito-latin-800-normal.woff2','fonts/nunito-latin-900-normal.woff2','version.js','footer.js','nouveautes.js','nouveautes.json',"./","index.html","ballstar-prof.js","ballstar.css","prof.css","bs-art.js","bs-rules.js","bs-install.js","bs-xlsx.js","eps-core.js","version.js","manifest.webmanifest","icons/icon-192.png","icons/logo-BallStar-Prof.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png"];
+const CORE=['fonts/fonts.css','fonts/lilita-one-latin-400-normal.woff2','fonts/nunito-latin-600-normal.woff2','fonts/nunito-latin-800-normal.woff2','fonts/nunito-latin-900-normal.woff2','version.js','footer.js','nouveautes.js','nouveautes.json',"./","index.html","ballstar-prof.js","ballstar.css","prof.css","bs-art.js","bs-rules.js","bs-xlsx.js","eps-core.js","version.js","manifest.webmanifest","icons/icon-192.png","icons/logo-BallStar-Prof.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('ballstar-prof-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})())});
 // Réseau d'abord (la dernière version est utilisée dès qu'il y a du réseau), cache si hors ligne ou réseau trop lent.
