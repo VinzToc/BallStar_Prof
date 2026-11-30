@@ -25,7 +25,7 @@
 </head><body>
 <div class="wrap">
 <header class="top"><img class="lg" id="logo" src="icons/logo-BallStar-Prof.png" alt="" width="52" height="52" style="border-radius:12px"><div><h1>Ball<span class="tm">Star</span> <em class="tagp">Prof</em></h1><p>Réglages · import · progression<span id="ver"></span></p></div><span class="sp"></span>
- <a class="ib" href="https://vinztoc.github.io/Mes_Apps_EPS/" title="Retour à Mes Apps EPS" aria-label="Retour à Mes Apps EPS">↩</a></header>
+ <a class="ib" href="https://vinztoc.github.io/Mes_Apps_EPS/" title="Retour à MesAppsEPS Prof" aria-label="Retour à MesAppsEPS Prof">↩</a></header>
 <div id="who" class="who"></div>
 <nav class="ptabs" aria-label="Sections">
  <button data-go="vClasse" class="on">📊 Classe</button><button data-go="vImport">📥 Import</button><button data-go="vReglages">⚙️ Réglages</button>
@@ -46,7 +46,7 @@
  <div class="card"><h2>Élèves</h2>
   <p class="mut" style="margin-top:-4px">XP recalculée avec vos réglages. Touchez un élève pour voir sa progression.</p>
   <div class="tbl"><table class="ptable" id="cTable"></table></div>
-  <div class="row" style="margin-top:14px"><button class="btn" id="cExport">⬇️ Bilan de la classe (.xlsx)</button><button class="btn g" id="cExportData">⬇️ Données Ball Star (format Mes Apps EPS)</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="cExport">⬇️ Bilan de la classe (.xlsx)</button><button class="btn g" id="cExportData">⬇️ Données Ball Star (format MesAppsEPS Prof)</button></div>
  </div>
  <div class="card legend"><h2>Comment lire ce tableau</h2>
   <p><b>✔ Confirmé</b> : l'adversaire a enregistré le même match (même jour, score inversé). <b>👀 Observé</b> : match saisi en direct par un observateur (QR code scanné par le joueur, ou ajouté automatiquement depuis le fichier de l'observateur). <b>≠ Contesté</b> : l'adversaire a enregistré un score différent. Les autres matchs n'ont pas pu être vérifiés (adversaire sans fichier ou nom différent).</p>
@@ -70,14 +70,14 @@
 <!-- IMPORT -->
 <section id="vImport" hidden>
  <div class="card"><h2>Importer les fichiers des élèves</h2>
-  <p class="mut" style="margin-top:-4px">Fichiers <b>NOM_Prenom_Classe_BallStar.xlsx</b> exportés depuis Ball Star, ou fichiers complets d'Applis EPS Élèves. Vous pouvez en sélectionner plusieurs à la fois. Les matchs sont rattachés aux élèves de Mes Apps EPS par nom, prénom et classe, sans doublon si un fichier est importé deux fois.</p>
+  <p class="mut" style="margin-top:-4px">Fichiers <b>NOM_Prenom_Classe_BallStar.xlsx</b> exportés depuis Ball Star, ou fichiers complets d'MesAppsEPS Élève. Vous pouvez en sélectionner plusieurs à la fois. Les matchs sont rattachés aux élèves de MesAppsEPS Prof par nom, prénom et classe, sans doublon si un fichier est importé deux fois.</p>
   <label class="drop" id="drop" for="impFiles"><span style="font-size:2.2rem">📂</span><b>Choisir ou déposer des fichiers .xlsx</b><span class="mut">Plusieurs fichiers acceptés</span></label>
   <input type="file" id="impFiles" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden>
   <label class="chk" style="margin-top:12px"><input type="checkbox" id="impCreer"> Créer les élèves absents de ma liste (sinon leurs matchs sont ignorés)</label>
   <div id="impLog" class="log"></div>
  </div>
  <div class="card"><h2>Liste des élèves</h2>
-  <p class="mut" style="margin-top:-4px">Ball Star utilise la liste d'élèves de Mes Apps EPS sur cet appareil. Si elle est vide, chargez le fichier .xlsx ou .csv de Mes Apps EPS (ou l'export Pronote).</p>
+  <p class="mut" style="margin-top:-4px">Ball Star utilise la liste d'élèves de MesAppsEPS Prof sur cet appareil. Si elle est vide, chargez le fichier .xlsx ou .csv de MesAppsEPS Prof (ou l'export Pronote).</p>
   <label class="btn g" for="listeFile" style="display:inline-flex">👥 Charger la liste d'élèves</label>
   <input type="file" id="listeFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
  </div>

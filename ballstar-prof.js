@@ -1,4 +1,4 @@
-/* Ball Star Prof — interface professeur (Mes Apps EPS).
+/* Ball Star Prof — interface professeur (MesAppsEPS Prof).
    - Réglages du jeu (seul endroit où ils se modifient) + fichier de réglages signé pour les élèves.
    - Import des fichiers .xlsx des élèves dans la base « MesAppsEPS » (feuille « ballstar », une ligne par match).
    - Suivi de la classe et fiche de progression par élève. L'XP est TOUJOURS recalculée avec les réglages du prof. */
@@ -60,8 +60,8 @@ function toast(msg,ko){const t=document.createElement('div');t.className='toast'
 function modal(html,btns){return new Promise(res=>{const m=$('#modal');m.innerHTML=`<div class="modal"><div class="mbox">${html}<div class="row">${btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${b.t}</button>`).join('')}</div></div></div>`;
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.innerHTML='';res(btns[+b.dataset.i].v)})})}
 function renderWho(){const n=ELEVES.length,a=DATA.filter(d=>d.p.n).length;
- $('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans Mes Apps EPS sur cet appareil · <b>${a}</b> avec des matchs Ball Star · Réglages : <b>${R_.isDefault(CFG)?'par défaut':'personnalisés (code '+R_.codeCourt(CFG)+')'}</b>`
-  :`⚠ Aucune liste d'élèves sur cet appareil. Ouvrez Mes Apps EPS dans ce navigateur, ou chargez la liste dans l'onglet « 📥 Import ».`}
+ $('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans MesAppsEPS Prof sur cet appareil · <b>${a}</b> avec des matchs Ball Star · Réglages : <b>${R_.isDefault(CFG)?'par défaut':'personnalisés (code '+R_.codeCourt(CFG)+')'}</b>`
+  :`⚠ Aucune liste d'élèves sur cet appareil. Ouvrez MesAppsEPS Prof dans ce navigateur, ou chargez la liste dans l'onglet « 📥 Import ».`}
 
 /* ───────── Classe ───────── */
 function classes(){return[...new Set(ELEVES.map(e=>e.classe||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}))}
@@ -124,7 +124,7 @@ function renderEleve(){const d=DATA.find(x=>x.e.id===CUR);if(!d)return go('vClas
   <td>${r._derive?'':`<button class="del" data-del="${p.R.length-1-i}" title="Supprimer ce match">🗑️</button>`}</td></tr>`}).join('')}</tbody>`:'<tbody><tr><td><div class="empty">Aucun match joué.</div></td></tr></tbody>';
  $('#eObsv').innerHTML=p.O.length?`<thead><tr><th>Date</th><th>Activité</th><th>Joueurs</th><th style="text-align:right">Score</th><th>Bonus notés</th><th style="text-align:right">XP</th></tr></thead><tbody>${[...p.O].reverse().map(r=>`<tr><td>${esc(fmtDate(r.Date))}</td><td>${esc(r['Activité']||'')}</td><td>${esc(r['Joueur A'])} – ${esc(r['Joueur B'])}</td><td class="n">${N(r['Score A'])} – ${N(r['Score B'])}</td><td>${N(r['Bonus A validés'])} / ${N(r['Bonus B validés'])}</td><td class="n">+${N(r['XP gagnée'])}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td><div class="empty">Aucun match observé.</div></td></tr></tbody>'}
 $('#eMatchs').addEventListener('click',async ev=>{const b=ev.target.closest('[data-del]');if(!b)return;const d=DATA.find(x=>x.e.id===CUR),r=d.p.R[+b.dataset.del];
- const v=await modal(`<h2>Supprimer ce match ?</h2><p>${esc(fmtDate(r.Date))} · ${esc(r.Adversaire||'')} · ${N(r['Mon score'])} – ${N(r['Score adversaire'])}<br>Le match est retiré de la fiche de l'élève dans Mes Apps EPS. Il reviendra si vous réimportez un fichier qui le contient.</p>`,[{t:'Supprimer',v:1,cls:'r'},{t:'Annuler',v:0,cls:'g'}]);if(!v)return;
+ const v=await modal(`<h2>Supprimer ce match ?</h2><p>${esc(fmtDate(r.Date))} · ${esc(r.Adversaire||'')} · ${N(r['Mon score'])} – ${N(r['Score adversaire'])}<br>Le match est retiré de la fiche de l'élève dans MesAppsEPS Prof. Il reviendra si vous réimportez un fichier qui le contient.</p>`,[{t:'Supprimer',v:1,cls:'r'},{t:'Annuler',v:0,cls:'g'}]);if(!v)return;
  const key=x=>String(x.Date)+'|'+String(x.Heure||'')+'|'+String(x.Adversaire||'')+'|'+N(x['Mon score'])+'|'+N(x['Score adversaire']);
  const rest=rowsOf(d.e).filter(x=>key(x)!==key(r));await EPS.setExt(APP_ID,d.e.id,{lignes:rest});await load();renderEleve();toast('Match supprimé')});
 

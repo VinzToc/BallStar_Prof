@@ -48,7 +48,7 @@ async function unzip(buf){const u=new Uint8Array(buf),v=new DataView(buf);let e=
  for(let i=0;i<n&&v.getUint32(p,true)===0x02014b50;i++){
   const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true);
   const name=dec.decode(u.subarray(p+46,p+46+nl)),ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);let d=u.subarray(ds,ds+cs);
-  if(m===8){if(typeof DecompressionStream==='undefined')throw new Error("Ce navigateur ne sait pas lire un XLSX enregistré par Excel : utilisez un navigateur récent ou un export de Mes Apps EPS.");
+  if(m===8){if(typeof DecompressionStream==='undefined')throw new Error("Ce navigateur ne sait pas lire un XLSX enregistré par Excel : utilisez un navigateur récent ou un export de MesAppsEPS Prof.");
    d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
   else if(m!==0)throw new Error('Compression XLSX non prise en charge.');
   out[name]=d;p+=46+nl+xl+cl}
