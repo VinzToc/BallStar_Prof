@@ -23,7 +23,7 @@ Dépôt conseillé : `BallStar_Prof` → https://vinztoc.github.io/BallStar_Prof
 `APP_VERSION` dans `version.js` et `VERSION` dans `sw.js`. Si les règles changent, recopier `bs-rules.js` dans les deux dépôts.
 
 ## Ajout au portail prof
-Dans `apps.json` de `Mes_Apps_EPS` (et copier `icons/icon-192-BallStar-Prof.png` dans `icons/` du portail) :
+Dans `apps.json` de `MesAppsEPS_Prof` (et copier `icons/icon-192-BallStar-Prof.png` dans `icons/` du portail) :
 ```json
 {"id":"ballstar","nom":"Ball Star Prof","desc":"Réglages du challenge Ball Star, import des fichiers élèves et suivi de la progression","url":"https://vinztoc.github.io/BallStar_Prof/","icon":"icons/icon-192-BallStar-Prof.png","emoji":"⭐","couleur":"#ffe14a,#8f5bff","categorie":"Performances"}
 ```
