@@ -163,5 +163,5 @@ function depuisLignes(rows){const c={xp:{},ecart:[],seuils:[0,0,0,0],acts:{},def
  if(!c.seuils[1])c.seuils=DEF.seuils.slice();
  const cfg=clean(c);return{cfg,valide:(!!codeR2&&codeR2===signeLignes(rows))||(!!code&&(code===signe(cfg)||code===signe20(cfg,pw20)))}}
 
-window.BSRULES={lienNuage,isObsRow,obsXP,encodeMatch,decodeMatch,ACTS,NIV,DEF,DEFIS,DEFIS_DEF,LEGENDES_DEF,etatDefi,nbObs,clean,isDefault,signe,codeCourt,calcXP,levelOf,maxEcartXP,isWin,isLoss,isOk,sortRows,progression,CFG_SHEET,versLignes,depuisLignes,norm,N};
+window.BSRULES={hashTxt:t=>hash(SALT+t),lienNuage,isObsRow,obsXP,encodeMatch,decodeMatch,ACTS,NIV,DEF,DEFIS,DEFIS_DEF,LEGENDES_DEF,etatDefi,nbObs,clean,isDefault,signe,codeCourt,calcXP,levelOf,maxEcartXP,isWin,isLoss,isOk,sortRows,progression,CFG_SHEET,versLignes,depuisLignes,norm,N};
 })();

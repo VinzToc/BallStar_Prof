@@ -24,7 +24,9 @@ if(CFG.nuage){CFG=R_.clean({...CFG,nuage:'',nuageMdp:false});saveCfg()} // l'env
 let ELEVES=[],DATA=[],CUR=null;   // DATA : [{e, p (progression recalculée), conf:{ok,ko}}]
 const full=e=>`${e.prenom} ${String(e.nom).toUpperCase()}`;
 async function load(){ELEVES=(await EPS.all()).sort((a,b)=>(a.classe||'').localeCompare(b.classe||'','fr',{numeric:true})||(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));compute()}
-function rowsOf(e){const d=(e.ext||{})[APP_ID];return d&&Array.isArray(d.lignes)?d.lignes:[]}
+/* Lignes d'un élève, sans doublon : un match reçu par QR code puis par le fichier .xlsx n'est compté qu'une fois (la ligne du fichier est gardée). */
+function rowsOf(e){const d=(e.ext||{})[APP_ID],L=d&&Array.isArray(d.lignes)?d.lignes:[],m=new Map();
+ for(const r of L){const k=BSQR.cle(r),o=m.get(k);if(!o||(o.Source==='QR code'&&r.Source!=='QR code'))m.set(k,r)}return[...m.values()]}
 
 /* Retrouve l'élève désigné par le nom d'adversaire tapé par un élève (même nom + prénom, sinon prénom unique dans la classe). */
 let NAMEIDX=new Map();
@@ -185,6 +187,38 @@ $('#pSave').onclick=()=>{const s=[0,N($('#pS1').value),N($('#pS2').value),N($('#
  saveCfg();compute();renderWho();renderReglages();toast('Réglages enregistrés. Pensez à redonner le fichier de réglages aux élèves.')};
 $('#gReset').onclick=async()=>{const v=await modal('<h2>Réglages par défaut ?</h2><p>Les bonus BallStar et le barème reviennent aux valeurs de départ. L\'XP de tous les élèves est recalculée.</p>',[{t:'Rétablir',v:1},{t:'Annuler',v:0,cls:'g'}]);
  if(v){CFG=R_.clean(R_.DEF);saveCfg();compute();renderWho();renderReglages();toast('Réglages par défaut rétablis')}};
+/* QR code des réglages (EPS-BS1) : l'élève le scanne dans Ball Star (Arène → Importer les règles du prof). */
+$('#gQR').onclick=async()=>{const t=BSQR.encoderReglages(CFG),n=t.length;
+ if(n>2800)return modal(`<h2>QR code impossible</h2><p>Vos listes de bonus BallStar personnalisées sont trop longues pour un seul QR code (${n} caractères). Utilisez le fichier de réglages .xlsx.</p>`,[{t:'OK',v:1}]);
+ let svg;try{svg=QRT.svg(t)}catch(e){return toast('QR code impossible : réglages trop volumineux. Utilisez le fichier .xlsx.',true)}
+ const code=QRT.pack(t),m=$('#modal');
+ m.innerHTML=`<div class="modal"><div class="mbox"><h2>📱 Réglages pour les élèves</h2><p class="mut" style="margin:2px 0 8px">Code ${esc(R_.codeCourt(CFG))} · les élèves scannent ce QR dans Ball Star : <b>Arène → « 📥 Importer les règles du prof »</b>.</p>
+  <div class="qrbox">${svg}</div>${n>1500?`<p class="mut">QR assez dense (listes de bonus personnalisées) : si un appareil n'y arrive pas, rapprochez-le ou utilisez le fichier .xlsx.</p>`:''}
+  <details style="text-align:left"><summary>Code texte (élève sans caméra)</summary><div class="qrcode-txt">${esc(code)}</div><button class="btn g" data-b="copy" style="margin-top:6px">Copier le code</button></details>
+  <div class="row" style="margin-top:12px"><button class="btn g" data-b="close">Fermer</button></div></div></div>`;
+ m.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{if(b.dataset.b==='close')m.innerHTML='';else{try{await navigator.clipboard.writeText(code);b.textContent='✅ Copié'}catch(x){b.textContent='Copie impossible : sélectionnez le code'}}})};
+
+/* Bilan d'un élève par QR code (EPS-BB1) */
+const RECU=[];
+function trouver(b){const k=[norm(b.prenom+b.nom),norm(b.nom+b.prenom)],c=ELEVES.filter(e=>k.includes(norm(e.prenom+e.nom))||k.includes(norm(e.nom+e.prenom)));
+ return c.find(e=>norm(e.classe)===norm(b.classe))||c[0]||null}
+async function bilanRecu(txt){let b;try{b=BSQR.decoderBilan(txt,CFG)}catch(x){return toast('❌ '+(x.message||x),true)}
+ await load();const e=trouver(b),nm=`${b.nom.toUpperCase()} ${b.prenom}`,deja=e?new Set(rowsOf(e).map(BSQR.cle)):new Set(),neufs=b.rows.filter(r=>!deja.has(BSQR.cle(r)));
+ const M=b.rows.filter(r=>!R_.isObsRow(r)),O=b.rows.filter(R_.isObsRow),xp=neufs.reduce((s2,r)=>s2+N(r['XP gagnée']),0);
+ const v=await modal(`<h2 style="font-size:1.3rem">${esc(nm)}${b.classe?' · '+esc(b.classe):''}</h2><p class="mut" style="margin:0">Séance du ${esc(fmtDate(b.date))}${b.part[1]>1?` · QR ${b.part[0]} / ${b.part[1]}`:''}</p>
+  ${e?`<p class="tag ok" style="margin:8px 0">✅ Élève reconnu dans la base</p>`:`<p class="tag wa" style="margin:8px 0">⚠ Élève absent de la base : il sera ajouté${b.classe?' en '+esc(b.classe):''}</p>`}
+  <div class="prev" style="text-align:left">${M.map(r=>`<div><span>${esc(r['Activité'])} · vs ${esc(r.Adversaire)} · ${r['Mon score']}–${r['Score adversaire']} · 🎯${r['Observables validés']}</span><span>+${r['XP gagnée']}</span></div>`).join('')}
+  ${O.map(r=>`<div><span>👀 ${esc(r['Joueur A'])} – ${esc(r['Joueur B'])} (observateur)</span><span>+${r['XP gagnée']}</span></div>`).join('')}</div>
+  <p class="mut">${neufs.length?`${neufs.length} nouvelle${neufs.length>1?'s':''} ligne${neufs.length>1?'s':''} · +${xp} XP (vos réglages)`:'Tout ce bilan est déjà dans la fiche de l\'élève.'}</p>`,
+  [{t:b.part[0]<b.part[1]?'✅ Enregistrer et scanner le QR suivant':'✅ Enregistrer et scanner l\'élève suivant',v:'next'},{t:'Enregistrer',v:'ok',cls:'g'},{t:'Annuler',v:'',cls:'g'}]);
+ if(!v)return;
+ try{const el=e||await EPS.putEleve({nom:b.nom,prenom:b.prenom,classe:b.classe});for(const r of neufs)await EPS.addLigne(APP_ID,el.id,r);
+  RECU.unshift({nm,cl:b.classe,d:b.date,n:neufs.length,xp,p:b.part});$('#qrList').innerHTML=RECU.map(x=>`<div>✅ <b>${esc(x.nm)}</b>${x.cl?' · '+esc(x.cl):''} · ${esc(fmtDate(x.d))}${x.p[1]>1?` (QR ${x.p[0]}/${x.p[1]})`:''} · ${x.n} ligne${x.n>1?'s':''} · +${x.xp} XP</div>`).join('');
+  await load();renderWho();toast(`Bilan de ${nm} enregistré`);if(v==='next')scanBilan()}
+ catch(x){toast('❌ '+(x.message||x),true)}}
+function scanBilan(){QRT.scan('Scanner le bilan d\'un élève',bilanRecu)}
+$('#qrScan').onclick=scanBilan;
+
 $('#gExport').onclick=()=>{const lis=[['Ball Star — fichier de réglages du professeur'],[''],["À déposer sur l'ENT ou à partager aux élèves. Ils l'importent dans Ball Star (onglet Défis → Règles du jeu, ou écran Match)."],
  ["Ne pas modifier ce fichier : il contient un code de contrôle. Un fichier modifié est refusé par l'appli élève. Pour changer les réglages, utilisez Ball Star Prof et exportez un nouveau fichier."],[''],['Code des réglages',R_.codeCourt(CFG)]];
  BSX.download(BSX.write([{name:'Lisez-moi',rows:lis},{name:R_.CFG_SHEET,rows:R_.versLignes(CFG)}]),`BallStar_Reglages_${R_.codeCourt(CFG)}.xlsx`);toast('Fichier de réglages exporté')};

@@ -43,3 +43,7 @@ Retiré en v1.8 (l'envoi direct ne fonctionnait pas avec le serveur académique)
 - Le code de contrôle « R2 » est calculé sur le contenu du fichier : un fichier de réglages reste valable d'une version à l'autre.
 - Le fichier contient aussi l'ancien code, pour les applis élèves pas encore mises à jour.
 - Les deux applis utilisent désormais la dernière version dès qu'il y a du réseau (service worker « réseau d'abord »).
+
+## Échanges par QR code avec l'appli élève (v1.9, comme les autres applis)
+- Réglages → « 📱 QR code des réglages pour les élèves » (QR « EPS-BS1 », code texte à copier en secours ; au-delà de 2 800 caractères, utiliser le fichier .xlsx).
+- Import → « 📷 Scanner le bilan d'un élève » (QR « EPS-BB1 ») : élève reconnu par nom, prénom et classe (ajouté s'il est absent), aperçu des matchs avec l'XP recalculée, « Enregistrer et scanner le suivant ». Aucun doublon : un match reçu par QR puis par le fichier .xlsx de l'élève n'est compté qu'une fois.

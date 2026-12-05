@@ -69,6 +69,11 @@
 
 <!-- IMPORT -->
 <section id="vImport" hidden>
+ <div class="card"><h2>📱 Bilans des élèves par QR code</h2>
+  <p class="mut" style="margin-top:-4px">Dans Ball Star, l'élève touche <b>Bilan → « 📱 Envoyer mon bilan au prof »</b> et choisit la séance. Scannez son QR code (ou ses QR codes, s'il y en a plusieurs) : ses matchs et ses matchs observés s'ajoutent à sa fiche, sans doublon. L'XP est recalculée avec vos réglages.</p>
+  <button class="btn big" id="qrScan">📷 Scanner le bilan d'un élève</button>
+  <div id="qrList" class="log"></div>
+ </div>
  <div class="card"><h2>Importer les fichiers des élèves</h2>
   <p class="mut" style="margin-top:-4px">Fichiers <b>NOM_Prenom_Classe_BallStar.xlsx</b> exportés depuis Ball Star, ou fichiers complets d'MesAppsEPS Élève. Vous pouvez en sélectionner plusieurs à la fois. Les matchs sont rattachés aux élèves de MesAppsEPS Prof par nom, prénom et classe, sans doublon si un fichier est importé deux fois.</p>
   <label class="drop" id="drop" for="impFiles"><span style="font-size:2.2rem">📂</span><b>Choisir ou déposer des fichiers .xlsx</b><span class="mut">Plusieurs fichiers acceptés</span></label>
@@ -88,7 +93,7 @@
  <div class="card"><h2>⚙️ Réglages du jeu</h2>
   <p class="mut" style="margin-top:-4px">Ces réglages s'appliquent à toute la classe. Les élèves ne peuvent pas les modifier : ils importent seulement le fichier que vous leur donnez, et un fichier modifié à la main est refusé. Ici, l'XP de tous les élèves est toujours recalculée avec ces réglages.</p>
   <p class="mut" id="gCode"></p>
-  <div class="row"><button class="btn v" id="gExport">⬇️ Fichier de réglages pour les élèves (.xlsx)</button><button class="btn g" id="gImport">📥 Importer des réglages</button><button class="btn g" id="gReset">↺ Réglages par défaut</button></div>
+  <div class="row"><button class="btn v" id="gQR">📱 QR code des réglages pour les élèves</button><button class="btn g" id="gExport">⬇️ Fichier de réglages (.xlsx)</button><button class="btn g" id="gImport">📥 Importer des réglages</button><button class="btn g" id="gReset">↺ Réglages par défaut</button></div>
   <input type="file" id="gFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
  </div>
  <div class="card"><h2>Gain d'expérience</h2>
@@ -120,6 +125,10 @@
 <script src="eps-core.js"></script>
 <script src="bs-xlsx.js"></script>
 <script src="bs-rules.js"></script>
+<script src="bs-qr.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/jsQR.js"></script>
+<script src="lib/qr-tools.js"></script>
 <script src="bs-art.js"></script>
 <script src="ballstar-prof.js"></script>
 <script src="nouveautes.js" defer></script>

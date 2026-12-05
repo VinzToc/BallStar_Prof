@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.9.0",
+  "date": "2026-12-05",
+  "items": [
+   "Réglages → « 📱 QR code des réglages pour les élèves » : les élèves le scannent dans Ball Star (Arène → Importer les règles du prof). Le fichier .xlsx reste possible.",
+   "Import → « 📷 Scanner le bilan d'un élève » : récupère les matchs et matchs observés d'une séance par QR code, sans doublon avec les fichiers .xlsx. L'XP est recalculée avec vos réglages."
+  ]
+ },
+ {
   "v": "1.8.9",
   "date": "2026-11-30",
   "items": [
