@@ -63,7 +63,7 @@ function modal(html,btns){return new Promise(res=>{const m=$('#modal');m.innerHT
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.innerHTML='';res(btns[+b.dataset.i].v)})})}
 function renderWho(){const n=ELEVES.length,a=DATA.filter(d=>d.p.n).length;
  $('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans MesAppsEPS Prof sur cet appareil · <b>${a}</b> avec des matchs Ball Star · Réglages : <b>${R_.isDefault(CFG)?'par défaut':'personnalisés (code '+R_.codeCourt(CFG)+')'}</b>`
-  :`⚠ Aucune liste d'élèves sur cet appareil. Ouvrez MesAppsEPS Prof dans ce navigateur, ou chargez la liste dans l'onglet « 📥 Import ».`}
+  :`⚠ Aucune liste d'élèves sur cet appareil. Importez-la dans MesAppsEPS Prof (dans ce navigateur), puis touchez « 👥 Charger la liste depuis MesAppsEPS » en haut de la page.`}
 
 /* ───────── Classe ───────── */
 function classes(){return[...new Set(ELEVES.map(e=>e.classe||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}))}
@@ -80,7 +80,7 @@ function renderClasse(){renderFiltres();const L=liste(),act=L.filter(d=>d.p.n),M
  $('#cStats').innerHTML=`<div class="stat"><b>${act.length}</b><span>Élèves actifs</span></div><div class="stat"><b>${M}</b><span>Matchs</span></div>
  <div class="stat"><b>${act.length?Math.round(act.reduce((s,d)=>s+d.p.xp,0)/act.length):0}</b><span>XP moyenne</span></div><div class="stat"><b>${pc(act.reduce((s,d)=>s+d.conf.ok,0),M)}</b><span>Confirmés</span></div>`;
  $('#cNiv').innerHTML=NIV.map((n,i)=>`<span>${badgeSVG(i,22)} ${n} : ${act.filter(d=>d.p.lvl===i).length}</span>`).join('');
- if(!L.length){$('#cTable').innerHTML=`<tbody><tr><td><div class="empty">${ELEVES.length?"Aucun match Ball Star pour cette sélection. Importez les fichiers des élèves dans l'onglet « 📥 Import ».":"Aucun élève sur cet appareil : chargez votre liste dans l'onglet « 📥 Import »."}</div></td></tr></tbody>`;return}
+ if(!L.length){$('#cTable').innerHTML=`<tbody><tr><td><div class="empty">${ELEVES.length?"Aucun match Ball Star pour cette sélection. Importez les fichiers des élèves dans l'onglet « 📥 Import ».":"Aucun élève sur cet appareil : touchez « 👥 Charger la liste depuis MesAppsEPS » en haut de la page."}</div></td></tr></tbody>`;return}
  const tri=$('#fTri').value;
  $('#cTable').innerHTML=`<thead><tr>${tri==='xp'?'<th>#</th>':''}<th>Élève</th><th>Niveau</th><th style="text-align:right">XP</th><th style="text-align:right">Matchs</th><th style="text-align:right">V – D</th><th style="text-align:right">Bonus</th><th style="text-align:right">Étoiles</th><th>Vérifiés</th><th style="text-align:right">👀 Observés</th><th>Dernier match</th><th>Alerte</th></tr></thead><tbody>${
  L.map((d,i)=>{const p=d.p,e=d.e,a=avatarOf(p),diff=p.declare-p.xp;
@@ -91,6 +91,10 @@ function renderClasse(){renderFiltres();const L=liste(),act=L.filter(d=>d.p.n),M
   <td>${p.n&&diff?`<span class="tag wa" title="XP déclarée par l'appli élève : ${p.declare}">⚠ XP ${diff>0?'+':''}${diff}</span>`:''}</td></tr>`}).join('')}</tbody>`}
 ['#fClasse','#fTri','#fTous'].forEach(s=>$(s).addEventListener('change',()=>{ls.set('BALLSTAR_PROF_CLASSE',$('#fClasse').value);renderClasse()}));
 $('#cTable').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr)openEleve(tr.dataset.id)});
+/* Téléchargement d'un .xlsx ; sur iPhone / iPad (appli installée), passe par la feuille de partage si le téléchargement direct n'est pas possible. */
+async function telecharger(bytes,name){const type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+ try{if(navigator.standalone&&navigator.canShare){const f=new File([bytes],name,{type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}}catch(e){if(e&&e.name==='AbortError')return}
+ BSX.download(bytes,name)}
 $('#cExport').onclick=()=>{const L=liste().filter(d=>d.p.T.length);if(!L.length)return toast('Aucun élève avec des matchs dans cette sélection.',true);
  const rows=[['Nom','Prénom','Classe','Niveau','XP (réglages prof)','XP déclarée par l\'élève','Matchs','Victoires','Défaites','Bonus BallStar validés','Étoiles de défis (sur 18)','Matchs confirmés','Matchs contestés','Matchs saisis par un observateur','Matchs observés (observateur)','XP observateur','Dernier match']];
  L.forEach(d=>{const p=d.p;rows.push([d.e.nom,d.e.prenom,d.e.classe||'',NIV[p.lvl],p.xp,p.declare,p.n,p.w,p.l,p.obs,p.etoiles,d.conf.ok,d.conf.ko,d.conf.obs,p.O.length,p.xpObs,fmtDate(d.last)])});
@@ -98,7 +102,7 @@ $('#cExport').onclick=()=>{const L=liste().filter(d=>d.p.T.length);if(!L.length)
  L.forEach(d=>d.p.R.forEach(r=>det.push([d.e.nom,d.e.prenom,d.e.classe||'',fmtDate(r.Date),r['Activité']||'',r.Adversaire||'',N(r['Mon score']),N(r['Score adversaire']),r['Résultat'],r.Observable||'',nbObs(r),(r.Saisie||'')+(r['Validé par']?' (validé par '+r['Validé par']+')':''),r['XP gagnée'],r._declare,r._conf==='ok'?'Confirmé':r._conf==='ko'?'Contesté':r._conf==='obs'?'Observé':'',r.Observateur||''])));
  const obsv=[['Nom','Prénom','Classe','Date','Activité','Joueur A','Score A','Joueur B','Score B','Bonus A','Bonus A validés','Bonus B','Bonus B validés','XP observateur']];
  L.forEach(d=>d.p.O.forEach(r=>obsv.push([d.e.nom,d.e.prenom,d.e.classe||'',fmtDate(r.Date),r['Activité']||'',r['Joueur A'],N(r['Score A']),r['Joueur B'],N(r['Score B']),r['Bonus A']||'',N(r['Bonus A validés']),r['Bonus B']||'',N(r['Bonus B validés']),r['XP gagnée']])));
- const c=$('#fClasse').value;BSX.download(BSX.write([{name:'Bilan',rows},{name:'Matchs',rows:det},{name:'Observations',rows:obsv}]),`BallStar_Bilan_${fileSafe(c||'toutes_classes')}_${today()}.xlsx`);toast('Bilan exporté')};
+ const c=$('#fClasse').value;telecharger(BSX.write([{name:'Bilan',rows},{name:'Matchs',rows:det},{name:'Observations',rows:obsv}]),`BallStar_Bilan_${fileSafe(c||'toutes_classes')}_${today()}.xlsx`);toast('Bilan exporté')};
 $('#cExportData').onclick=async()=>{const L=liste().filter(d=>d.p.n);if(!L.length)return toast('Aucune donnée Ball Star dans cette sélection.',true);
  EPS.downloadXLSX(await EPS.exportXLSX({ids:L.map(d=>d.e.id),apps:[APP_ID]}),`BallStar_${fileSafe($('#fClasse').value||'toutes_classes')}_${today()}.xlsx`);toast('Données exportées')};
 
@@ -162,8 +166,10 @@ $('#impFiles').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.l
 const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].filter(x=>/\.xlsx$/i.test(x.name));if(f.length)importer(f);else toast('Déposez des fichiers .xlsx',true)});
-$('#listeFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const r=await EPS.importFile(f);toast(`✅ ${r.add} élève(s) ajouté(s), ${r.upd} mis à jour`);await load();renderWho();$('#impCreer').checked=!ELEVES.length}catch(x){toast('❌ '+(x.message||x),true)}};
+/* La liste d'élèves vient de MesAppsEPS Prof : même base locale sur cet appareil (même navigateur). Ce bouton la relit. */
+$('#hListe').onclick=async()=>{try{await load();renderWho();renderClasse();$('#impCreer').checked=!ELEVES.length}catch(x){return toast('❌ '+(x.message||x),true)}
+ if(ELEVES.length){const cl=classes();toast(`✅ ${ELEVES.length} élève${ELEVES.length>1?'s':''} chargé${ELEVES.length>1?'s':''} depuis MesAppsEPS${cl.length?' ('+cl.length+' classe'+(cl.length>1?'s':'')+')':''}`)}
+ else modal(`<h2>👥 Aucune liste trouvée</h2><p>MesAppsEPS Prof n'a pas encore de liste d'élèves sur cet appareil.</p><div class="prev" style="text-align:left"><div style="display:block">1. Ouvrez MesAppsEPS Prof <b>dans ce même navigateur</b> et importez votre fichier Pronote.</div><div style="display:block">2. Revenez ici et touchez « Charger la liste depuis MesAppsEPS ».</div></div><p><a class="btn v" href="https://vinztoc.github.io/MesAppsEPS_Prof/">↩ Ouvrir MesAppsEPS Prof</a></p>`,[{t:'Fermer',v:1,cls:'g'}])};
 
 /* ───────── Réglages ───────── */
 const lines=t=>[...new Set(String(t||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];

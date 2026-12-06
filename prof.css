@@ -59,3 +59,9 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .qr-ov{z-index:60!important}.qr-box{background:var(--panel2,#2f1670)!important;color:var(--tx,#f6f0ff)!important;border:3px solid var(--y,#ffe14a)}
 .qr-box h3{font-family:var(--fd)!important;font-weight:400!important;color:var(--y)}
 .qr-box textarea{background:#0006;color:var(--tx);border:2px solid var(--line);border-radius:12px;padding:8px;font:inherit}
+
+/* v1.10 : boutons texte en haut de page */
+.top{flex-wrap:wrap}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ib.txt{font-size:.82rem;padding:0 12px;white-space:nowrap}
+@media (max-width:640px){.top .sp{display:none}.top>div:not(.hbtns){flex:1;min-width:0}.hbtns{width:100%;justify-content:stretch}.hbtns .ib.txt{flex:1;white-space:normal;text-align:center;height:auto;min-height:44px;padding:6px 10px}}

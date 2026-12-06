@@ -47,3 +47,8 @@ Retiré en v1.8 (l'envoi direct ne fonctionnait pas avec le serveur académique)
 ## Échanges par QR code avec l'appli élève (v1.9, comme les autres applis)
 - Réglages → « 📱 QR code des réglages pour les élèves » (QR « EPS-BS1 », code texte à copier en secours ; au-delà de 2 800 caractères, utiliser le fichier .xlsx).
 - Import → « 📷 Scanner le bilan d'un élève » (QR « EPS-BB1 ») : élève reconnu par nom, prénom et classe (ajouté s'il est absent), aperçu des matchs avec l'XP recalculée, « Enregistrer et scanner le suivant ». Aucun doublon : un match reçu par QR puis par le fichier .xlsx de l'élève n'est compté qu'une fois.
+
+## Interface (v1.10)
+- En haut de page : « 👥 Charger la liste depuis MesAppsEPS » (relit la liste d'élèves de MesAppsEPS Prof, même base locale dans ce navigateur) et « ↩ Retour MesAppsEPS ». Le chargement d'un fichier de liste a été retiré de l'onglet Import.
+- Classe : « 📊 Télécharger le bilan de classe (.xlsx) » (feuilles Bilan, Matchs, Observations ; feuille de partage sur iPhone / iPad si l'appli est installée).
+- Réglages : « Télécharger le fichier de réglages » / « Importer un fichier de réglages ».

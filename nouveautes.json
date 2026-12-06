@@ -1,5 +1,14 @@
 [
  {
+  "v": "1.10.0",
+  "date": "2026-12-06",
+  "items": [
+   "En haut de page : « 👥 Charger la liste depuis MesAppsEPS » (relit la liste d'élèves de MesAppsEPS Prof sur cet appareil) et « ↩ Retour MesAppsEPS ». Le chargement d'un fichier de liste a été retiré de l'onglet Import.",
+   "Classe : bouton « 📊 Télécharger le bilan de classe (.xlsx) » (feuilles Bilan, Matchs et Observations).",
+   "Réglages : « Télécharger le fichier de réglages » et « Importer un fichier de réglages »."
+  ]
+ },
+ {
   "v": "1.9.0",
   "date": "2026-12-05",
   "items": [
