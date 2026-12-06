@@ -63,7 +63,7 @@ function modal(html,btns){return new Promise(res=>{const m=$('#modal');m.innerHT
  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.innerHTML='';res(btns[+b.dataset.i].v)})})}
 function renderWho(){const n=ELEVES.length,a=DATA.filter(d=>d.p.n).length;
  $('#who').innerHTML=n?`👥 <b>${n}</b> élève(s) dans MesAppsEPS Prof sur cet appareil · <b>${a}</b> avec des matchs Ball Star · Réglages : <b>${R_.isDefault(CFG)?'par défaut':'personnalisés (code '+R_.codeCourt(CFG)+')'}</b>`
-  :`⚠ Aucune liste d'élèves sur cet appareil. Importez-la dans MesAppsEPS Prof (dans ce navigateur), puis touchez « 👥 Charger la liste depuis MesAppsEPS » en haut de la page.`}
+  :`⚠ Aucune liste d'élèves sur cet appareil. Utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau.`}
 
 /* ───────── Classe ───────── */
 function classes(){return[...new Set(ELEVES.map(e=>e.classe||'').filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}))}
@@ -80,7 +80,7 @@ function renderClasse(){renderFiltres();const L=liste(),act=L.filter(d=>d.p.n),M
  $('#cStats').innerHTML=`<div class="stat"><b>${act.length}</b><span>Élèves actifs</span></div><div class="stat"><b>${M}</b><span>Matchs</span></div>
  <div class="stat"><b>${act.length?Math.round(act.reduce((s,d)=>s+d.p.xp,0)/act.length):0}</b><span>XP moyenne</span></div><div class="stat"><b>${pc(act.reduce((s,d)=>s+d.conf.ok,0),M)}</b><span>Confirmés</span></div>`;
  $('#cNiv').innerHTML=NIV.map((n,i)=>`<span>${badgeSVG(i,22)} ${n} : ${act.filter(d=>d.p.lvl===i).length}</span>`).join('');
- if(!L.length){$('#cTable').innerHTML=`<tbody><tr><td><div class="empty">${ELEVES.length?"Aucun match Ball Star pour cette sélection. Importez les fichiers des élèves dans l'onglet « 📥 Import ».":"Aucun élève sur cet appareil : touchez « 👥 Charger la liste depuis MesAppsEPS » en haut de la page."}</div></td></tr></tbody>`;return}
+ if(!L.length){$('#cTable').innerHTML=`<tbody><tr><td><div class="empty">${ELEVES.length?"Aucun match Ball Star pour cette sélection. Importez les fichiers des élèves dans l'onglet « 📥 Import ».":"Aucun élève sur cet appareil : utilisez le bouton « 👥 Import des élèves depuis MesAppsEPS » du bandeau."}</div></td></tr></tbody>`;return}
  const tri=$('#fTri').value;
  $('#cTable').innerHTML=`<thead><tr>${tri==='xp'?'<th>#</th>':''}<th>Élève</th><th>Niveau</th><th style="text-align:right">XP</th><th style="text-align:right">Matchs</th><th style="text-align:right">V – D</th><th style="text-align:right">Bonus</th><th style="text-align:right">Étoiles</th><th>Vérifiés</th><th style="text-align:right">👀 Observés</th><th>Dernier match</th><th>Alerte</th></tr></thead><tbody>${
  L.map((d,i)=>{const p=d.p,e=d.e,a=avatarOf(p),diff=p.declare-p.xp;
@@ -166,10 +166,6 @@ $('#impFiles').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.l
 const drop=$('#drop');['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
 drop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].filter(x=>/\.xlsx$/i.test(x.name));if(f.length)importer(f);else toast('Déposez des fichiers .xlsx',true)});
-/* La liste d'élèves vient de MesAppsEPS Prof : même base locale sur cet appareil (même navigateur). Ce bouton la relit. */
-$('#hListe').onclick=async()=>{try{await load();renderWho();renderClasse();$('#impCreer').checked=!ELEVES.length}catch(x){return toast('❌ '+(x.message||x),true)}
- if(ELEVES.length){const cl=classes();toast(`✅ ${ELEVES.length} élève${ELEVES.length>1?'s':''} chargé${ELEVES.length>1?'s':''} depuis MesAppsEPS${cl.length?' ('+cl.length+' classe'+(cl.length>1?'s':'')+')':''}`)}
- else modal(`<h2>👥 Aucune liste trouvée</h2><p>MesAppsEPS Prof n'a pas encore de liste d'élèves sur cet appareil.</p><div class="prev" style="text-align:left"><div style="display:block">1. Ouvrez MesAppsEPS Prof <b>dans ce même navigateur</b> et importez votre fichier Pronote.</div><div style="display:block">2. Revenez ici et touchez « Charger la liste depuis MesAppsEPS ».</div></div><p><a class="btn v" href="https://vinztoc.github.io/MesAppsEPS_Prof/">↩ Ouvrir MesAppsEPS Prof</a></p>`,[{t:'Fermer',v:1,cls:'g'}])};
 
 /* ───────── Réglages ───────── */
 const lines=t=>[...new Set(String(t||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
