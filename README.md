@@ -52,3 +52,6 @@ Retiré en v1.8 (l'envoi direct ne fonctionnait pas avec le serveur académique)
 - En haut de page : « 👥 Charger la liste depuis MesAppsEPS » (relit la liste d'élèves de MesAppsEPS Prof, même base locale dans ce navigateur) et « ↩ Retour MesAppsEPS ». Le chargement d'un fichier de liste a été retiré de l'onglet Import.
 - Classe : « 📊 Télécharger le bilan de classe (.xlsx) » (feuilles Bilan, Matchs, Observations ; feuille de partage sur iPhone / iPad si l'appli est installée).
 - Réglages : « Télécharger le fichier de réglages » / « Importer un fichier de réglages ».
+
+## Matchs corrigés (v1.11)
+Quand un élève corrige un match (colonne « Modifié »), la version la plus récente remplace l'ancienne, qu'elle arrive par fichier .xlsx ou par bilan QR code.

@@ -26,7 +26,8 @@ const full=e=>`${e.prenom} ${String(e.nom).toUpperCase()}`;
 async function load(){ELEVES=(await EPS.all()).sort((a,b)=>(a.classe||'').localeCompare(b.classe||'','fr',{numeric:true})||(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));compute()}
 /* Lignes d'un élève, sans doublon : un match reçu par QR code puis par le fichier .xlsx n'est compté qu'une fois (la ligne du fichier est gardée). */
 function rowsOf(e){const d=(e.ext||{})[APP_ID],L=d&&Array.isArray(d.lignes)?d.lignes:[],m=new Map();
- for(const r of L){const k=BSQR.cle(r),o=m.get(k);if(!o||(o.Source==='QR code'&&r.Source!=='QR code'))m.set(k,r)}return[...m.values()]}
+ /* même match en plusieurs versions : la plus récemment corrigée l'emporte, puis la ligne venue du fichier plutôt que du QR */
+ for(const r of L){const k=BSQR.cle(r),o=m.get(k),rm=String(r['Modifié']||''),om=o?String(o['Modifié']||''):'';if(!o||rm>om||(rm===om&&o.Source==='QR code'&&r.Source!=='QR code'))m.set(k,r)}return[...m.values()]}
 
 /* Retrouve l'élève désigné par le nom d'adversaire tapé par un élève (même nom + prénom, sinon prénom unique dans la classe). */
 let NAMEIDX=new Map();
@@ -205,7 +206,7 @@ const RECU=[];
 function trouver(b){const k=[norm(b.prenom+b.nom),norm(b.nom+b.prenom)],c=ELEVES.filter(e=>k.includes(norm(e.prenom+e.nom))||k.includes(norm(e.nom+e.prenom)));
  return c.find(e=>norm(e.classe)===norm(b.classe))||c[0]||null}
 async function bilanRecu(txt){let b;try{b=BSQR.decoderBilan(txt,CFG)}catch(x){return toast('❌ '+(x.message||x),true)}
- await load();const e=trouver(b),nm=`${b.nom.toUpperCase()} ${b.prenom}`,deja=e?new Set(rowsOf(e).map(BSQR.cle)):new Set(),neufs=b.rows.filter(r=>!deja.has(BSQR.cle(r)));
+ await load();const e=trouver(b),nm=`${b.nom.toUpperCase()} ${b.prenom}`,deja=new Map(e?rowsOf(e).map(r=>[BSQR.cle(r),r]):[]),neufs=b.rows.filter(r=>{const o=deja.get(BSQR.cle(r));return !o||String(r['Modifié']||'')>String(o['Modifié']||'')});
  const M=b.rows.filter(r=>!R_.isObsRow(r)),O=b.rows.filter(R_.isObsRow),xp=neufs.reduce((s2,r)=>s2+N(r['XP gagnée']),0);
  const v=await modal(`<h2 style="font-size:1.3rem">${esc(nm)}${b.classe?' · '+esc(b.classe):''}</h2><p class="mut" style="margin:0">Séance du ${esc(fmtDate(b.date))}${b.part[1]>1?` · QR ${b.part[0]} / ${b.part[1]}`:''}</p>
   ${e?`<p class="tag ok" style="margin:8px 0">✅ Élève reconnu dans la base</p>`:`<p class="tag wa" style="margin:8px 0">⚠ Élève absent de la base : il sera ajouté${b.classe?' en '+esc(b.classe):''}</p>`}

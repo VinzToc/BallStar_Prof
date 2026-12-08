@@ -38,6 +38,8 @@ const actC=a=>{const i=ACTS.findIndex(x=>x.n===a);return i>=0?i:String(a||'')};
 const actD=a=>typeof a==='number'&&ACTS[a]?ACTS[a].n:String(a||'');
 const heureC=h=>String(h||'').replace(/:/g,'');
 const heureD=h=>{h=String(h||'').padEnd(6,'0');return`${h.slice(0,2)}:${h.slice(2,4)}:${h.slice(4,6)}`};
+const modC=m=>String(m||'').replace(/\D/g,'').slice(2,14);
+const modD=m=>{m=String(m||'');return m.length>=10?`20${m.slice(0,2)}-${m.slice(2,4)}-${m.slice(4,6)} ${m.slice(6,8)}:${m.slice(8,10)}:${(m.slice(10,12)||'00')}`:''};
 const trim=t=>{while(t.length&&(t[t.length-1]===''||t[t.length-1]==null))t.pop();return t};
 /* Dates présentes dans l'historique (matchs et matchs observés), de la plus récente à la plus ancienne. */
 function dates(rows){return[...new Set(rows.map(r=>String(r.Date||'')).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().reverse()}
@@ -46,8 +48,8 @@ function encoderBilan(eleve,date,rows,cfg){const list=a=>(cfg.acts[a]||{obs:[]})
  const bo=(a,t)=>{const j=list(a).indexOf(t);return j>=0?j+1:'*'+String(t||'').slice(0,40)};
  const L=rows.filter(r=>String(r.Date)===date).sort((p,q)=>String(p.Heure||'').localeCompare(String(q.Heure||'')));
  const items=L.map(r=>R.isObsRow(r)
-  ?['o',trim([heureC(r.Heure),actC(r['Activité']),r['Joueur A']||'',r['Joueur B']||'',N(r['Score A']),N(r['Score B']),bo(r['Activité'],r['Bonus A']),bo(r['Activité'],r['Bonus B']),N(r['Bonus A validés']),N(r['Bonus B validés']),r['ID match']||''])]
-  :['m',trim([heureC(r.Heure),actC(r['Activité']),r.Adversaire||'',N(r['Mon score']),N(r['Score adversaire']),bo(r['Activité'],r.Observable),R.nbObs(r),SAISIE[r.Saisie]||'',r['ID match']||'',r.Observateur||''])]);
+  ?['o',trim([heureC(r.Heure),actC(r['Activité']),r['Joueur A']||'',r['Joueur B']||'',N(r['Score A']),N(r['Score B']),bo(r['Activité'],r['Bonus A']),bo(r['Activité'],r['Bonus B']),N(r['Bonus A validés']),N(r['Bonus B validés']),r['ID match']||'',modC(r['Modifié'])])]
+  :['m',trim([heureC(r.Heure),actC(r['Activité']),r.Adversaire||'',N(r['Mon score']),N(r['Score adversaire']),bo(r['Activité'],r.Observable),R.nbObs(r),SAISIE[r.Saisie]||'',r['ID match']||'',r.Observateur||'',modC(r['Modifié'])])]);
  if(!items.length)return[];
  const e=[eleve.nom||'',eleve.prenom||'',eleve.classe||''],c=R.codeCourt(cfg);
  const txt=(p,i,n)=>{const b={v:1,e,d:date,c,p:[i,n],m:p.filter(x=>x[0]==='m').map(x=>x[1]),o:p.filter(x=>x[0]==='o').map(x=>x[1])};
@@ -64,10 +66,10 @@ function decoderBilan(txt,cfg){const b=lire(txt,P_BIL);
  const rows=[];
  for(const m of b.m||[]){const a=actD(m[1]),me=N(m[3]),ad=N(m[4]),nb=N(m[6]),x=R.calcXP(cfg,me,ad,nb),r={Date:b.d,Heure:heureD(m[0]),'Activité':a,Adversaire:String(m[2]||''),
    'Mon score':me,'Score adversaire':ad,'Résultat':x.win?'Victoire':x.nul?'Égalité':'Défaite','Écart':x.diff,Observable:bo(a,m[5]),'Observables validés':nb,'Observable réussi':nb>0?'Oui':'Non',
-   Saisie:SAISIE_INV[m[7]]||'','XP gagnée':x.total,Source:'QR code'};if(m[8])r['ID match']=String(m[8]);if(m[9])r.Observateur=String(m[9]);rows.push(r)}
+   Saisie:SAISIE_INV[m[7]]||'','XP gagnée':x.total,Source:'QR code'};if(m[8])r['ID match']=String(m[8]);if(m[9])r.Observateur=String(m[9]);if(m[10])r['Modifié']=modD(m[10]);rows.push(r)}
  for(const o of b.o||[]){const a=actD(o[1]),r={Type:'Observation',Date:b.d,Heure:heureD(o[0]),'ID match':String(o[10]||''),'Activité':a,'Joueur A':String(o[2]||''),'Joueur B':String(o[3]||''),
    'Score A':N(o[4]),'Score B':N(o[5]),'Bonus A':bo(a,o[6]),'Bonus B':bo(a,o[7]),'Bonus A validés':N(o[8]),'Bonus B validés':N(o[9]),Saisie:'Observateur',Source:'QR code'};
-  r['XP gagnée']=R.obsXP(cfg,r);rows.push(r)}
+  if(o[11])r['Modifié']=modD(o[11]);r['XP gagnée']=R.obsXP(cfg,r);rows.push(r)}
  if(!rows.length)throw new Error('Ce bilan ne contient aucun match.');
  return{nom:String(b.e[0]||''),prenom:String(b.e[1]||''),classe:String(b.e[2]||''),date:b.d,part:b.p||[1,1],rows}}
 /* Clé d'une ligne pour éviter les doublons (QR puis fichier .xlsx du même élève, par exemple). */
