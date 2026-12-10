@@ -1,9 +1,16 @@
 [
  {
-  "v": "1.11.1",
+  "v": "1.12.1",
   "date": "2026-12-09",
   "items": [
    "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+  ]
+ },
+ {
+  "v": "1.12.0",
+  "date": "2026-12-10",
+  "items": [
+   "Sauvegarde automatique dans le dossier de MesAppsEPS, comme dans les autres applis prof : matchs et réglages sont copiés à chaque changement (7 derniers jours conservés). L'état de la sauvegarde est affiché sous l'en-tête et dans l'onglet Classe."
   ]
  },
  {

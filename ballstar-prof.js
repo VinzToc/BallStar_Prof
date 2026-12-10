@@ -23,7 +23,7 @@ if(CFG.nuage){CFG=R_.clean({...CFG,nuage:'',nuageMdp:false});saveCfg()} // l'env
 /* ───────── Données ───────── */
 let ELEVES=[],DATA=[],CUR=null;   // DATA : [{e, p (progression recalculée), conf:{ok,ko}}]
 const full=e=>`${e.prenom} ${String(e.nom).toUpperCase()}`;
-async function load(){ELEVES=(await EPS.all()).sort((a,b)=>(a.classe||'').localeCompare(b.classe||'','fr',{numeric:true})||(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));compute()}
+async function load(){ELEVES=(await EPS.all()).sort((a,b)=>(a.classe||'').localeCompare(b.classe||'','fr',{numeric:true})||(a.nom+a.prenom).localeCompare(b.nom+b.prenom,'fr'));compute();svPlanifie()}
 /* Lignes d'un élève, sans doublon : un match reçu par QR code puis par le fichier .xlsx n'est compté qu'une fois (la ligne du fichier est gardée). */
 function rowsOf(e){const d=(e.ext||{})[APP_ID],L=d&&Array.isArray(d.lignes)?d.lignes:[],m=new Map();
  /* même match en plusieurs versions : la plus récemment corrigée l'emporte, puis la ligne venue du fichier plutôt que du QR */
@@ -232,7 +232,47 @@ $('#gFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
   toast(r.valide?'Réglages importés ✔':'Réglages importés. Le fichier avait été modifié : exportez un nouveau fichier pour les élèves.')}
  catch(x){toast('Fichier non reconnu : '+(x.message||x),true)}};
 
+/* ───────── Sauvegarde automatique dans le dossier de MesAppsEPS (même principe que les autres applis prof) ─────────
+   Les données restent dans la base commune « MesAppsEPS » ; une copie est écrite dans le dossier de sauvegarde choisi
+   dans le portail (base « MesAppsEPS_cfg », clé « dossier ») : à chaque changement, toutes les 30 s si besoin et à la fermeture.
+   Fichiers : BallStar_Prof_sauvegarde_auto.xlsx (matchs, format MesAppsEPS) + BallStar_Prof_reglages_auto.xlsx (réglages du jeu),
+   et une copie datée des matchs par jour (7 derniers jours conservés). Ordinateur uniquement (Chrome / Edge). */
+const SV={dispo:!!window.showDirectoryPicker,dir:null,ok:false,dernier:0,fp:'',t:null,err:'',cours:false};
+const cfgDB=(m,f)=>new Promise((ok,ko)=>{const r=indexedDB.open('MesAppsEPS_cfg',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>ko(r.error);r.onsuccess=()=>{try{const tx=r.result.transaction('k',m),st=tx.objectStore('k'),q=f(st);tx.oncomplete=()=>ok(q&&q.result);tx.onerror=()=>ko(tx.error)}catch(e){ko(e)}}});
+const avecBS=()=>ELEVES.filter(e=>{const d=(e.ext||{})[APP_ID];return d&&Array.isArray(d.lignes)&&d.lignes.length});
+const empreinte=()=>{let h=5381;const s=JSON.stringify([CFG,avecBS().map(e=>[e.id,e.ext[APP_ID]])]);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return String(h)+':'+ELEVES.length};
+async function svFichier(nom,bytes){const fh=await SV.dir.getFileHandle(nom,{create:true}),w=await fh.createWritable();await w.write(bytes);await w.close()}
+async function svEcrire(force){if(!(SV.dir&&SV.ok)||SV.cours)return false;const fp=empreinte();if(!force&&fp===SV.fp)return false;
+ SV.cours=true;try{const L=avecBS(),jour=today();
+  await svFichier('BallStar_Prof_reglages_auto.xlsx',BSX.write([{name:'Lisez-moi',rows:[['Ball Star — réglages du professeur (sauvegarde automatique)'],['Pour les restaurer : Ball Star Prof → Réglages → « Importer un fichier de réglages ».'],[''],['Code des réglages',R_.codeCourt(CFG)]]},{name:R_.CFG_SHEET,rows:R_.versLignes(CFG)}]));
+  if(L.length){const bytes=await EPS.exportXLSX({ids:L.map(e=>e.id),apps:[APP_ID]});
+   for(const nom of['BallStar_Prof_sauvegarde_auto.xlsx','BallStar_Prof_sauvegarde_'+jour+'.xlsx'])await svFichier(nom,bytes);
+   try{const v=[];for await(const [n] of SV.dir.entries())if(/^BallStar_Prof_sauvegarde_\d{4}-\d\d-\d\d\.xlsx$/.test(n))v.push(n);v.sort().slice(0,-7).forEach(n=>SV.dir.removeEntry(n).catch(()=>{}))}catch(e){}}
+  SV.fp=fp;SV.dernier=Date.now();SV.err='';return true}finally{SV.cours=false}}
+async function svTick(force){if(!(SV.dir&&SV.ok))return;try{if(await svEcrire(force))svRender()}catch(e){SV.ok=false;SV.err=e.message||String(e);svRender()}}
+function svPlanifie(){if(!(SV.dir&&SV.ok))return;clearTimeout(SV.t);SV.t=setTimeout(()=>svTick(false),3000)}
+const hm=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function svRender(){const p=$('#svAuto'),b=$('#svBtns'),w=$('#svWho');if(!p)return;b.innerHTML='';
+ const bt=(txt,cls,fn)=>{const x=document.createElement('button');x.className='btn'+(cls?' '+cls:'');x.textContent=txt;x.onclick=fn;b.appendChild(x)};
+ let court;
+ if(!SV.dispo){p.innerHTML='📱 <b>Sauvegarde automatique dans un dossier :</b> indisponible sur téléphone ou tablette (le navigateur ne le permet pas). Vos données restent dans MesAppsEPS Prof ; pensez à télécharger le bilan ou les données Ball Star.';court='📱 Sauvegarde auto indisponible sur cet appareil'}
+ else if(!SV.dir){p.innerHTML='<b>Sauvegarde automatique :</b> inactive. Choisissez le dossier de sauvegarde de MesAppsEPS (le même que dans le portail) : une copie des matchs Ball Star et de vos réglages y est enregistrée automatiquement à chaque changement, avec les 7 dernières journées conservées.';
+  bt('📁 Choisir le dossier de sauvegarde','',svChoisir);court='⚠️ Sauvegarde auto inactive'}
+ else if(!SV.ok){p.innerHTML='<b>Sauvegarde automatique :</b> en pause, le navigateur demande de réautoriser le dossier « '+esc(SV.dir.name)+' ».'+(SV.err?' ('+esc(SV.err)+')':'');
+  bt('▶️ Reprendre','',svReprendre);bt('📁 Changer de dossier','g',svChoisir);court='⏸️ Sauvegarde auto en pause'}
+ else{p.innerHTML='✅ <b>Sauvegarde automatique active</b> dans le dossier « '+esc(SV.dir.name)+' » (fichiers BallStar_Prof_sauvegarde_auto.xlsx et BallStar_Prof_reglages_auto.xlsx)'+(SV.dernier?' · dernière écriture à '+hm(SV.dernier):'')+'.';
+  bt('💾 Sauvegarder maintenant','',()=>svTick(true).then(()=>toast('💾 Sauvegarde écrite dans « '+SV.dir.name+' »')));bt('📁 Changer de dossier','g',svChoisir);
+  court='💾 Sauvegarde auto · '+esc(SV.dir.name)+(SV.dernier?' · '+hm(SV.dernier):'')}
+ if(w){w.innerHTML=court;w.className='svwho'+(SV.dir&&SV.ok?' ok':'')}}
+async function svChoisir(){try{const d=await window.showDirectoryPicker({id:'mesappseps',mode:'readwrite'});SV.dir=d;SV.ok=true;SV.err='';try{await cfgDB('readwrite',st=>st.put(d,'dossier'))}catch(e){}await svEcrire(true);toast('✅ Sauvegarde automatique activée');svRender()}catch(e){if(e.name!=='AbortError')toast('❌ '+(e.message||e),true)}}
+async function svReprendre(){try{SV.ok=(await SV.dir.requestPermission({mode:'readwrite'}))==='granted';if(SV.ok){SV.err='';await svEcrire(true)}}catch(e){SV.err=e.message||String(e)}svRender()}
+async function svInit(){if(SV.dispo){try{const d=await cfgDB('readonly',st=>st.get('dossier'));if(d){SV.dir=d;SV.ok=(await d.queryPermission({mode:'readwrite'}))==='granted'}}catch(e){}}svRender();if(SV.ok)svTick(false)}
+setInterval(()=>svTick(false),30000);   // filet de sécurité : n'écrit que si quelque chose a changé (réglages compris)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)svTick(false)});
+addEventListener('pagehide',()=>{svTick(false)});
+$('#svWho')&&($('#svWho').onclick=()=>{const b=document.querySelector('[data-go="vClasse"]');if(b)b.click();setTimeout(()=>$('#svCard').scrollIntoView({behavior:'smooth',block:'center'}),50)});
+
 /* ───────── Démarrage ───────── */
-(async()=>{try{await load()}catch(e){console.error(e)}renderWho();renderClasse();$('#impCreer').checked=!ELEVES.length})();
+(async()=>{try{await load()}catch(e){console.error(e)}renderWho();renderClasse();svInit();$('#impCreer').checked=!ELEVES.length})();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.BALLSTAR_NO_SW)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

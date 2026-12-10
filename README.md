@@ -55,3 +55,10 @@ Retiré en v1.8 (l'envoi direct ne fonctionnait pas avec le serveur académique)
 
 ## Matchs corrigés (v1.11)
 Quand un élève corrige un match (colonne « Modifié »), la version la plus récente remplace l'ancienne, qu'elle arrive par fichier .xlsx ou par bilan QR code.
+
+## Sauvegarde automatique (v1.12)
+Même principe que les autres applis prof (Gestion AS…) : le dossier de sauvegarde est celui choisi dans MesAppsEPS Prof (base « MesAppsEPS_cfg », clé « dossier ») ; on peut aussi le choisir ou le changer depuis Ball Star Prof.
+- Écriture à chaque changement (import, QR code, suppression), vérification toutes les 30 s (réglages compris) et à la fermeture ; rien n'est écrit si rien n'a changé.
+- Fichiers : `BallStar_Prof_sauvegarde_auto.xlsx` (matchs, format MesAppsEPS, réimportable), `BallStar_Prof_sauvegarde_AAAA-MM-JJ.xlsx` (7 derniers jours), `BallStar_Prof_reglages_auto.xlsx` (réglages, à réimporter par Réglages → « Importer un fichier de réglages »).
+- État affiché en permanence sous l'en-tête (pastille cliquable) et dans la carte « 💾 Sauvegarde automatique » de l'onglet Classe.
+- Ordinateur uniquement (Chrome / Edge) : sur tablette ou téléphone, le navigateur ne permet pas d'écrire dans un dossier.
