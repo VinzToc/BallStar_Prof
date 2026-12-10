@@ -65,3 +65,9 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .ib.txt{font-size:.82rem;padding:0 12px;white-space:nowrap}
 @media (max-width:640px){.top .sp{display:none}.top>div:not(.hbtns){flex:1;min-width:0}.hbtns{width:100%;justify-content:stretch}.hbtns .ib.txt{flex:1;white-space:normal;text-align:center;height:auto;min-height:44px;padding:6px 10px}}
+
+/* Sauvegarde automatique (v1.12) : état toujours visible sous l'en-tête */
+.svwho{display:block;margin:6px auto 0;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,170,60,.16);color:inherit;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svwho.ok{background:rgba(60,200,120,.16)}
+.svwho:empty{display:none}
+@media print{.svwho{display:none}}
