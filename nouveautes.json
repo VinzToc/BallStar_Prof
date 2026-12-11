@@ -1,92 +1,99 @@
 [
- {
-  "v": "1.12.2",
-  "date": "2026-12-09",
-  "items": [
-   "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
-  ]
- },
- {
-  "v": "1.12.1",
-  "date": "2026-12-10",
-  "items": [
-   "💾 Sauvegarde automatique dans le bandeau du haut : la pastille « Sauvegardé à HH:MM » indique l'heure de la dernière sauvegarde complète. Un clic l'active (même dossier que MesAppsEPS Prof) ou sauvegarde tout de suite ; ensuite, les données sont enregistrées automatiquement dès qu'elles changent (vérification toutes les 30 s et à la fermeture)."
-  ]
- },
- {
-  "v": "1.12.0",
-  "date": "2026-12-10",
-  "items": [
-   "Sauvegarde automatique dans le dossier de MesAppsEPS, comme dans les autres applis prof : matchs et réglages sont copiés à chaque changement (7 derniers jours conservés). L'état de la sauvegarde est affiché sous l'en-tête et dans l'onglet Classe."
-  ]
- },
- {
-  "v": "1.11.0",
-  "date": "2026-12-08",
-  "items": [
-   "Matchs corrigés par les élèves : la version corrigée remplace l'ancienne (fichier .xlsx ou bilan par QR code), sans doublon."
-  ]
- },
- {
-  "v": "1.10.2",
-  "date": "2026-12-06",
-  "items": [
-   "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
-  ]
- },
- {
-  "v": "1.10.1",
-  "date": "2026-12-06",
-  "items": [
-   "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
-  ]
- },
- {
-  "v": "1.10.0",
-  "date": "2026-12-06",
-  "items": [
-   "En haut de page : « 👥 Charger la liste depuis MesAppsEPS » (relit la liste d'élèves de MesAppsEPS Prof sur cet appareil) et « ↩ Retour MesAppsEPS ». Le chargement d'un fichier de liste a été retiré de l'onglet Import.",
-   "Classe : bouton « 📊 Télécharger le bilan de classe (.xlsx) » (feuilles Bilan, Matchs et Observations).",
-   "Réglages : « Télécharger le fichier de réglages » et « Importer un fichier de réglages »."
-  ]
- },
- {
-  "v": "1.9.0",
-  "date": "2026-12-05",
-  "items": [
-   "Réglages → « 📱 QR code des réglages pour les élèves » : les élèves le scannent dans Ball Star (Arène → Importer les règles du prof). Le fichier .xlsx reste possible.",
-   "Import → « 📷 Scanner le bilan d'un élève » : récupère les matchs et matchs observés d'une séance par QR code, sans doublon avec les fichiers .xlsx. L'XP est recalculée avec vos réglages."
-  ]
- },
- {
-  "v": "1.8.9",
-  "date": "2026-11-30",
-  "items": [
-   "Le portail s'appelle désormais « MesAppsEPS Prof » (textes de l'application mis à jour)."
-  ]
- },
- {
-  "v": "1.8.8",
-  "date": "2026-11-30",
-  "items": [
-   "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
-  ]
- },
- {
-  "v": "1.8.7",
-  "date": "2026-11-27",
-  "items": [
-   "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
-  ]
- },
- {
-  "v": "1.8.2",
-  "date": "2026-11-23",
-  "items": [
-   "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
-   "Lien vers l'application NEO Pocket (à la place de l'envoi vers Nuage).",
-   "Fichier de réglages reconnu entre versions, mise à jour immédiate des applis.",
-   "En-tête modernisé : titre aux couleurs du logo et nom officiel de l'application."
-  ]
- }
+  {
+    "v": "1.12.3",
+    "date": "2026-12-09",
+    "items": [
+      "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Prof (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que vos données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+    ]
+  },
+  {
+    "v": "1.12.2",
+    "date": "2026-12-11",
+    "items": [
+      "Lecture des bilans élèves : les QR qui défilent automatiquement sont recomposés tout seuls par le scanner."
+    ]
+  },
+  {
+    "v": "1.12.1",
+    "date": "2026-12-10",
+    "items": [
+      "💾 Sauvegarde automatique dans le bandeau du haut : la pastille « Sauvegardé à HH:MM » indique l'heure de la dernière sauvegarde complète. Un clic l'active (même dossier que MesAppsEPS Prof) ou sauvegarde tout de suite ; ensuite, les données sont enregistrées automatiquement dès qu'elles changent (vérification toutes les 30 s et à la fermeture)."
+    ]
+  },
+  {
+    "v": "1.12.0",
+    "date": "2026-12-10",
+    "items": [
+      "Sauvegarde automatique dans le dossier de MesAppsEPS, comme dans les autres applis prof : matchs et réglages sont copiés à chaque changement (7 derniers jours conservés). L'état de la sauvegarde est affiché sous l'en-tête et dans l'onglet Classe."
+    ]
+  },
+  {
+    "v": "1.11.0",
+    "date": "2026-12-08",
+    "items": [
+      "Matchs corrigés par les élèves : la version corrigée remplace l'ancienne (fichier .xlsx ou bilan par QR code), sans doublon."
+    ]
+  },
+  {
+    "v": "1.10.2",
+    "date": "2026-12-06",
+    "items": [
+      "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
+    ]
+  },
+  {
+    "v": "1.10.1",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Prof » et « 👥 Import des élèves depuis MesAppsEPS »."
+    ]
+  },
+  {
+    "v": "1.10.0",
+    "date": "2026-12-06",
+    "items": [
+      "En haut de page : « 👥 Charger la liste depuis MesAppsEPS » (relit la liste d'élèves de MesAppsEPS Prof sur cet appareil) et « ↩ Retour MesAppsEPS ». Le chargement d'un fichier de liste a été retiré de l'onglet Import.",
+      "Classe : bouton « 📊 Télécharger le bilan de classe (.xlsx) » (feuilles Bilan, Matchs et Observations).",
+      "Réglages : « Télécharger le fichier de réglages » et « Importer un fichier de réglages »."
+    ]
+  },
+  {
+    "v": "1.9.0",
+    "date": "2026-12-05",
+    "items": [
+      "Réglages → « 📱 QR code des réglages pour les élèves » : les élèves le scannent dans Ball Star (Arène → Importer les règles du prof). Le fichier .xlsx reste possible.",
+      "Import → « 📷 Scanner le bilan d'un élève » : récupère les matchs et matchs observés d'une séance par QR code, sans doublon avec les fichiers .xlsx. L'XP est recalculée avec vos réglages."
+    ]
+  },
+  {
+    "v": "1.8.9",
+    "date": "2026-11-30",
+    "items": [
+      "Le portail s'appelle désormais « MesAppsEPS Prof » (textes de l'application mis à jour)."
+    ]
+  },
+  {
+    "v": "1.8.8",
+    "date": "2026-11-30",
+    "items": [
+      "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
+    ]
+  },
+  {
+    "v": "1.8.7",
+    "date": "2026-11-27",
+    "items": [
+      "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
+    ]
+  },
+  {
+    "v": "1.8.2",
+    "date": "2026-11-23",
+    "items": [
+      "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
+      "Lien vers l'application NEO Pocket (à la place de l'envoi vers Nuage).",
+      "Fichier de réglages reconnu entre versions, mise à jour immédiate des applis.",
+      "En-tête modernisé : titre aux couleurs du logo et nom officiel de l'application."
+    ]
+  }
 ]

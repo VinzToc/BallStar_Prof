@@ -44,7 +44,7 @@ const trim=t=>{while(t.length&&(t[t.length-1]===''||t[t.length-1]==null))t.pop()
 /* Dates présentes dans l'historique (matchs et matchs observés), de la plus récente à la plus ancienne. */
 function dates(rows){return[...new Set(rows.map(r=>String(r.Date||'')).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().reverse()}
 /* Renvoie une liste de textes (un par QR code) pour la séance `date`. */
-function encoderBilan(eleve,date,rows,cfg){const list=a=>(cfg.acts[a]||{obs:[]}).obs;
+function encoderBilan(eleve,date,rows,cfg,opt){const list=a=>(cfg.acts[a]||{obs:[]}).obs;
  const bo=(a,t)=>{const j=list(a).indexOf(t);return j>=0?j+1:'*'+String(t||'').slice(0,40)};
  const L=rows.filter(r=>String(r.Date)===date).sort((p,q)=>String(p.Heure||'').localeCompare(String(q.Heure||'')));
  const items=L.map(r=>R.isObsRow(r)
@@ -55,7 +55,7 @@ function encoderBilan(eleve,date,rows,cfg){const list=a=>(cfg.acts[a]||{obs:[]})
  const txt=(p,i,n)=>{const b={v:1,e,d:date,c,p:[i,n],m:p.filter(x=>x[0]==='m').map(x=>x[1]),o:p.filter(x=>x[0]==='o').map(x=>x[1])};
   if(!b.o.length)delete b.o;if(!b.m.length)delete b.m;return P_BIL+JSON.stringify({...b,k:sign(P_BIL,b)})};
  /* QR volontairement peu denses (≈ 57×57 modules au plus) pour rester lisibles par les appareils anciens : plusieurs QR si besoin. */
- const parts=[];let cur=[];for(const it of items){if(cur.length&&octets(txt([...cur,it],99,99))>MAXQ){parts.push(cur);cur=[]}cur.push(it)}parts.push(cur);
+ const parts=[];let cur=[];for(const it of items){if(!(opt&&opt.tout)&&cur.length&&octets(txt([...cur,it],99,99))>MAXQ){parts.push(cur);cur=[]}cur.push(it)}parts.push(cur);
  return parts.map((p,i)=>txt(p,i+1,parts.length))}
 const MAXQ=265,octets=t=>new TextEncoder().encode(t).length;
 /* Lit un QR « bilan » et reconstruit les lignes au format de la feuille « ballstar » (XP recalculée avec cfg, celui du prof). */
