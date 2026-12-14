@@ -34,7 +34,9 @@ const AVATARS=[
  {id:'pixel',  nom:'Pixel',  titre:'Le rookie',          niveau:0, skin:'#ffd3ae',hair:'#4a2b18',acc:'#7c4dff',acc2:'#ffe14a',shirt:'#7c4dff',head:'cap',     item:'paddle', item_c:'#ff3b5c',eyes:'normal'},
  {id:'shuttle',nom:'Shuttle',titre:'La fusée du volant', niveau:1, skin:'#c98b5e',hair:'#1b1230',acc:'#1fd1c9',acc2:'#fff',   shirt:'#1fd1c9',head:'headband',item:'racket', item_c:'#ffe14a',eyes:'normal'},
  {id:'topspin',nom:'Topspin',titre:'Le roi de l\'effet', niveau:2, skin:'#f2c38f',hair:'#ff8a00',acc:'#ffd400',acc2:'#fff',   shirt:'#ffcc00',head:'spiky',   item:'paddle', item_c:'#1fd1c9',eyes:'shades'},
- {id:'nova',   nom:'Nova',   titre:'La légende Star',    niveau:3, skin:'#8a5634',hair:'#ff3df2',acc:'#ffe14a',acc2:'#ff3df2',shirt:'#2a0f5c',head:'crown',   item:'racket', item_c:'#ffe14a',eyes:'star'},
+ {id:'givre',  nom:'Givre',  titre:'La lame de platine', niveau:3, skin:'#f6d2b4',hair:'#dff6ff',acc:'#5fa8bd',acc2:'#fff',   shirt:'#3d7f93',head:'headband',item:'racket', item_c:'#dff6ff',eyes:'calm'},
+ {id:'prisme', nom:'Prisme', titre:'Le diamant brut',    niveau:4, skin:'#b77b52',hair:'#2f6bff',acc:'#8fe9ff',acc2:'#fff',   shirt:'#1a3fa8',head:'goggles', item:'paddle', item_c:'#8fe9ff',eyes:'shades'},
+ {id:'nova',   nom:'Nova',   titre:'La légende Star',    niveau:5, skin:'#8a5634',hair:'#ff3df2',acc:'#ffe14a',acc2:'#ff3df2',shirt:'#2a0f5c',head:'crown',   item:'racket', item_c:'#ffe14a',eyes:'star'},
  {id:'combo',  nom:'Combo',  titre:'Le boxeur en série', defi:'combo', skin:'#e8b48a',hair:'#222',acc:'#ff3b5c',acc2:'#ffe14a',shirt:'#ff3b5c',head:'helmet',item:'glove',item_c:'#ff3b5c',eyes:'angry'},
  {id:'globe',  nom:'Globe',  titre:'L\'explorateur', defi:'globe', skin:'#ffd9b8',hair:'#2d7bff',acc:'#2d7bff',acc2:'#fff',shirt:'#2d7bff',head:'goggles',item:'tennis',item_c:'#2d7bff',eyes:'normal'},
  {id:'lynx',   nom:'Lynx',   titre:'L\'œil qui voit tout', defi:'lynx', skin:'#f6c9a0',hair:'#ff9f1c',acc:'#ffe3c2',acc2:'#fff',shirt:'#8f5bff',head:'ears',item:'paddle',item_c:'#8f5bff',eyes:'cat'},
@@ -89,11 +91,13 @@ const NIVEAUX=[
  {id:'bronze',nom:'Bronze',c1:'#ffb27a',c2:'#a85a24'},
  {id:'argent',nom:'Argent',c1:'#f1f4ff',c2:'#8a93b8'},
  {id:'or',    nom:'Or',    c1:'#fff27a',c2:'#d99a00'},
+ {id:'platine',nom:'Platine',c1:'#f2fbff',c2:'#5fa8bd'},
+ {id:'diamant',nom:'Diamant',c1:'#c8f4ff',c2:'#2f6bff'},
  {id:'star',  nom:'Star',  c1:'#ffe14a',c2:'#ff3df2'}
 ];
 function badgeSVG(i,size){const n=NIVEAUX[i],g='bd'+i+Math.random().toString(36).slice(2,6);
- const inner=i===3?`<path d="M50 24 l7.6 15.8 17.4 2.2 -12.8 12 3.3 17.2 -15.5 -8.4 -15.5 8.4 3.3 -17.2 -12.8 -12 17.4 -2.2z" fill="#fff" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`
-  :`<text x="50" y="66" text-anchor="middle" font-family="'Lilita One','Arial Black',sans-serif" font-size="38" fill="#fff" stroke="${OL}" stroke-width="3" paint-order="stroke">${'I'.repeat(i+1)}</text>`;
+ const inner=i===NIVEAUX.length-1?`<path d="M50 24 l7.6 15.8 17.4 2.2 -12.8 12 3.3 17.2 -15.5 -8.4 -15.5 8.4 3.3 -17.2 -12.8 -12 17.4 -2.2z" fill="#fff" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>`
+  :`<text x="50" y="66" text-anchor="middle" font-family="'Lilita One','Arial Black',sans-serif" font-size="38" fill="#fff" stroke="${OL}" stroke-width="3" paint-order="stroke">${['I','II','III','IV','V'][i]||''}</text>`;
  return `<svg viewBox="0 0 100 110" width="${size||48}" height="${(size||48)*1.1}" xmlns="http://www.w3.org/2000/svg" class="badge" aria-label="Niveau ${n.nom}"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${n.c1}"/><stop offset="1" stop-color="${n.c2}"/></linearGradient></defs>
  <path d="M50 4 L92 20 L88 66 Q82 92 50 106 Q18 92 12 66 L8 20 Z" fill="url(#${g})" stroke="${OL}" stroke-width="6" stroke-linejoin="round"/>
  <path d="M50 14 L82 26 L79 62 Q74 82 50 94" fill="none" stroke="#fff7" stroke-width="4" stroke-linecap="round"/>${inner}</svg>`}
@@ -103,5 +107,22 @@ function logoSVG(size){return `<svg viewBox="0 0 120 120" width="${size||56}" he
  <path d="M60 6 l15.5 32.5 35.5 4.5 -26 24.5 6.6 35 -31.6 -17.2 -31.6 17.2 6.6 -35 -26 -24.5 35.5 -4.5z" fill="url(#lg1)" stroke="${OL}" stroke-width="7" stroke-linejoin="round"/>
  <circle cx="60" cy="64" r="21" fill="url(#lg2)" stroke="${OL}" stroke-width="6"/><path d="M42 58 q18 10 36 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="56" r="4" fill="#fff9"/></svg>`}
 
-window.BSART={AVATARS,NIVEAUX,avatarSVG,badgeSVG,logoSVG};
+/* Défis ajoutés par le prof (v2.9) : un avatar généré par défi, rangé après les avatars des défis d'origine.
+   syncAvatars(cfg) met la liste AVATARS à jour (même tableau : les applis n'ont rien d'autre à changer). */
+const MODELES=[
+ {skin:'#f1c19a',hair:'#ff5c8a',acc:'#ff5c8a',acc2:'#fff',shirt:'#c2185b',head:'spiky',item:'tennis',item_c:'#ff5c8a',eyes:'normal'},
+ {skin:'#a86b45',hair:'#16c79a',acc:'#16c79a',acc2:'#ffe14a',shirt:'#0d7a5f',head:'cap',item:'racket',item_c:'#16c79a',eyes:'shades'},
+ {skin:'#ffdcc0',hair:'#6d3bff',acc:'#ffb000',acc2:'#fff',shirt:'#6d3bff',head:'visor',item:'paddle',item_c:'#ffb000',eyes:'star'},
+ {skin:'#cf9469',hair:'#ff7a00',acc:'#ff7a00',acc2:'#1b1230',shirt:'#ff7a00',head:'helmet',item:'glove',item_c:'#1b1230',eyes:'angry'},
+ {skin:'#f7cfae',hair:'#00b3ff',acc:'#00b3ff',acc2:'#fff',shirt:'#004f8a',head:'ears',item:'shuttle',item_c:'#00b3ff',eyes:'cat'},
+ {skin:'#8d5a3b',hair:'#e8e8f0',acc:'#9dff3d',acc2:'#fff',shirt:'#3a7d00',head:'bun',item:'belt',item_c:'#9dff3d',eyes:'calm'}
+];
+const BASE_DEFIS=['combo','globe','lynx','turbo','titan','zen'];
+function syncAvatars(cfg){const L=(cfg&&cfg.defList||[]).filter(d=>!BASE_DEFIS.includes(d.id));
+ for(let i=AVATARS.length-1;i>=0;i--)if(AVATARS[i].genere)AVATARS.splice(i,1);
+ let at=AVATARS.findIndex(a=>a.legende!=null);if(at<0)at=AVATARS.length;
+ L.forEach((d,k)=>{const m=MODELES[k%MODELES.length],mots=String(d.nom||'Défi').split(/[\s'’-]+/).filter(w=>w.length>2),nom=(mots[0]||'Défi').slice(0,14);
+  AVATARS.splice(at+k,0,{id:'dx_'+d.id,nom,titre:'Avatar du défi « '+d.nom+' »',defi:d.id,genere:true,...m})});
+ return AVATARS}
+window.BSART={AVATARS,NIVEAUX,avatarSVG,badgeSVG,logoSVG,syncAvatars};
 })();

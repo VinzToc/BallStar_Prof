@@ -6,9 +6,9 @@
 const APP_ID='ballstar';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const R_=window.BSRULES,{ACTS,NIV,N,norm,isWin,isOk,nbObs,DEFIS}=R_;
+const R_=window.BSRULES,{ACTS,NIV,N,norm,isWin,isOk,nbObs,MESURES,MAX_DEFIS}=R_;
 const STARS=n=>'<span class="on">'+'★'.repeat(n)+'</span><span class="off">'+'★'.repeat(3-n)+'</span>';
-const {AVATARS,NIVEAUX,avatarSVG,badgeSVG,logoSVG}=window.BSART;
+const {AVATARS,NIVEAUX,avatarSVG,badgeSVG,logoSVG,syncAvatars}=window.BSART;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const fileSafe=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'');
 const fmtDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d||''));return m?`${m[3]}/${m[2]}/${m[1]}`:String(d||'')};
@@ -50,7 +50,7 @@ function derives(){const extra=new Map();
   L.push({Date:o.Date,Heure:o.Heure,'Activité':o['Activité'],Adversaire:o['Joueur '+b],'Mon score':me,'Score adversaire':ad,Observable:o['Bonus '+a]||'','Observables validés':nb,
    Saisie:"Direct (fichier de l'observateur)",Observateur:full(e),'ID match':o['ID match'],'XP gagnée':x.total,_derive:true});extra.set(t.id,L)})));
  return extra}
-function compute(){buildIdx();const extra=derives();DATA=ELEVES.map(e=>{const rows=[...rowsOf(e),...(extra.get(e.id)||[])],p=R_.progression(CFG,rows,{recalc:true});
+function compute(){syncAvatars(CFG);buildIdx();const extra=derives();DATA=ELEVES.map(e=>{const rows=[...rowsOf(e),...(extra.get(e.id)||[])],p=R_.progression(CFG,rows,{recalc:true});
  p.R.forEach(r=>{r._conf=r['ID match']&&r.Observateur?'obs':confirmation(e,r)});
  return{e,p,conf:{ok:p.R.filter(r=>r._conf==='ok').length,ko:p.R.filter(r=>r._conf==='ko').length,obs:p.R.filter(r=>r._conf==='obs').length},last:p.T.length?p.T[p.T.length-1].Date:''}})}
 
@@ -97,7 +97,7 @@ async function telecharger(bytes,name){const type='application/vnd.openxmlformat
  try{if(navigator.standalone&&navigator.canShare){const f=new File([bytes],name,{type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}}catch(e){if(e&&e.name==='AbortError')return}
  BSX.download(bytes,name)}
 $('#cExport').onclick=()=>{const L=liste().filter(d=>d.p.T.length);if(!L.length)return toast('Aucun élève avec des matchs dans cette sélection.',true);
- const rows=[['Nom','Prénom','Classe','Niveau','XP (réglages prof)','XP déclarée par l\'élève','Matchs','Victoires','Défaites','Bonus BallStar validés','Étoiles de défis (sur 18)','Matchs confirmés','Matchs contestés','Matchs saisis par un observateur','Matchs observés (observateur)','XP observateur','Dernier match']];
+ const rows=[['Nom','Prénom','Classe','Niveau','XP (réglages prof)','XP déclarée par l\'élève','Matchs','Victoires','Défaites','Bonus BallStar validés',`Étoiles de défis (sur ${CFG.defList.length*3})`,'Matchs confirmés','Matchs contestés','Matchs saisis par un observateur','Matchs observés (observateur)','XP observateur','Dernier match']];
  L.forEach(d=>{const p=d.p;rows.push([d.e.nom,d.e.prenom,d.e.classe||'',NIV[p.lvl],p.xp,p.declare,p.n,p.w,p.l,p.obs,p.etoiles,d.conf.ok,d.conf.ko,d.conf.obs,p.O.length,p.xpObs,fmtDate(d.last)])});
  const det=[['Nom','Prénom','Classe','Date','Activité','Adversaire','Mon score','Score adversaire','Résultat','Bonus BallStar','Bonus validés','Saisie','XP (réglages prof)','XP déclarée','Vérification','Observateur']];
  L.forEach(d=>d.p.R.forEach(r=>det.push([d.e.nom,d.e.prenom,d.e.classe||'',fmtDate(r.Date),r['Activité']||'',r.Adversaire||'',N(r['Mon score']),N(r['Score adversaire']),r['Résultat'],r.Observable||'',nbObs(r),(r.Saisie||'')+(r['Validé par']?' (validé par '+r['Validé par']+')':''),r['XP gagnée'],r._declare,r._conf==='ok'?'Confirmé':r._conf==='ko'?'Contesté':r._conf==='obs'?'Observé':'',r.Observateur||''])));
@@ -110,7 +110,7 @@ $('#cExportData').onclick=async()=>{const L=liste().filter(d=>d.p.n);if(!L.lengt
 /* ───────── Fiche élève ───────── */
 function openEleve(id){CUR=id;renderEleve();go('vEleve')}
 function renderEleve(){const d=DATA.find(x=>x.e.id===CUR);if(!d)return go('vClasse');const p=d.p,e=d.e,a=avatarOf(p),s=CFG.seuils;
- const nx=p.lvl<3?s[p.lvl+1]:null,pct=nx?Math.max(2,Math.min(100,(p.xp-s[p.lvl])/(nx-s[p.lvl])*100)):100,diff=p.declare-p.xp;
+ const nx=p.lvl<NIV.length-1?s[p.lvl+1]:null,pct=nx?Math.max(2,Math.min(100,(p.xp-s[p.lvl])/(nx-s[p.lvl])*100)):100,diff=p.declare-p.xp;
  $('#eHead').innerHTML=`<div class="pic">${avatarSVG(a,{k:'eh'})}</div><div class="info"><div class="nm">${esc(full(e))}</div><div class="tt">${esc(e.classe||'')}</div>
  <div class="lvl">${badgeSVG(p.lvl,34)} ${NIV[p.lvl]}</div><div class="xpbar"><i style="width:${pct}%"></i><b>${nx?`${p.xp} / ${nx} XP`:`${p.xp} XP`}</b></div>
  <div class="xpnext">${nx?`Encore ${nx-p.xp} XP pour passer ${NIV[p.lvl+1]}`:'Niveau maximum atteint'}${p.n&&diff?` · <span class="tag wa">⚠ l'appli de l'élève affichait ${p.declare} XP</span>`:''}</div></div>
@@ -171,23 +171,45 @@ drop.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].filter(x=>/\.
 /* ───────── Réglages ───────── */
 const lines=t=>[...new Set(String(t||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
 function renderReglages(){const c=CFG;$('#pJoue').value=c.xp.joue;$('#pVict').value=c.xp.victoire;$('#pBonus').value=c.xp.bonus;$('#pMaxObs').value=c.xp.maxObs;$('#pObsM').value=c.xp.obsMatch;$('#pObsB').value=c.xp.obsBonus;
- $('#pLeg').innerHTML=c.legendes.map((v,i)=>{const a=AVATARS.find(x=>x.legende===i);return `<label class="f">✨ ${esc(a.nom)}<input type="number" min="1" max="18" id="pL${i}" value="${v}"></label>`}).join('');
- $('#pDefis').innerHTML=DEFIS.map(d=>`<div class="defrow"><b>${esc(d.nom)}</b><small>${esc(d.desc('…'))}</small><div class="defin">${[0,1,2].map(i=>`<label>${'★'.repeat(i+1)}<input type="number" min="1" id="pD_${d.id}_${i}" value="${c.defis[d.id][i]}" aria-label="${esc(d.nom)}, ${i+1} étoile(s)"></label>`).join('')}</div></div>`).join('');
+ $('#pLeg').innerHTML=c.legendes.map((v,i)=>{const a=AVATARS.find(x=>x.legende===i);return `<label class="f">✨ ${esc(a.nom)}<input type="number" min="1" max="${c.defList.length*3}" id="pL${i}" value="${v}"></label>`}).join('');
+ DEFL=c.defList.map(d=>({...d,p:d.p.slice()}));renderDefisEdit();
  const e=[...c.ecart];while(e.length<3)e.push([0,0]);
  $('#pEcart').innerHTML=e.slice(0,3).map((x,i)=>`<div class="ecart">Écart ≥ <input type="number" min="0" id="pE${i}" value="${x[0]}" aria-label="Écart minimal ${i+1}"> points → + <input type="number" min="0" id="pX${i}" value="${x[1]}" aria-label="XP de l'écart ${i+1}"> XP</div>`).join('')+`<p class="mut" style="margin:6px 0 0">Mettez 0 pour désactiver un palier.</p>`;
- [1,2,3].forEach(i=>$('#pS'+i).value=c.seuils[i]);
+ [1,2,3,4,5].forEach(i=>$('#pS'+i).value=c.seuils[i]);
  $('#pActs').innerHTML=ACTS.map((a,i)=>{const x=c.acts[a.n];return `<div class="actbox"><h4>${a.e} ${esc(a.n)}</h4>
   <label class="f">Liste des bonus BallStar<textarea id="pO${i}">${esc(x.obs.join('\n'))}</textarea></label>
   <label class="f">Bonus de la classe<select id="pI${i}"><option value="">Libre : l'élève choisit</option>${x.obs.map(o=>`<option ${o===x.impose?'selected':''}>${esc(o)}</option>`).join('')}</select></label></div>`}).join('');
  ACTS.forEach((a,i)=>$('#pO'+i).addEventListener('change',()=>{const sel=$('#pI'+i),cur=sel.value;sel.innerHTML=`<option value="">Libre : l'élève choisit</option>`+lines($('#pO'+i).value).map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('')}));
  $('#gCode').innerHTML=`Réglages actuels : <b>${R_.isDefault(c)?'par défaut':'personnalisés'}</b> · code <b>${R_.codeCourt(c)}</b> (affiché aussi dans l'appli de l'élève et dans chaque match qu'il enregistre).`}
-$('#pSave').onclick=()=>{const s=[0,N($('#pS1').value),N($('#pS2').value),N($('#pS3').value)];
- if(!(s[1]>0&&s[2]>s[1]&&s[3]>s[2]))return toast('Les seuils doivent augmenter : Argent < Or < Star.',true);
+$('#pSave').onclick=()=>{const s=[0,1,2,3,4,5].map(i=>i?N($('#pS'+i).value):0);
+ if(!s.every((v,i)=>!i||v>s[i-1]))return toast('Les seuils doivent augmenter : Argent < Or < Platine < Diamant < Star.',true);
  const acts={};for(const [i,a] of ACTS.entries()){const obs=lines($('#pO'+i).value);if(!obs.length)return toast(`Ajoutez au moins un bonus BallStar en ${a.n}.`,true);acts[a.n]={obs,impose:$('#pI'+i).value}}
- const legendes=[0,1,2,3].map(i=>N($('#pL'+i).value));if(!legendes.every((v,i)=>v>0&&v<=18&&(!i||v>legendes[i-1])))return toast('Avatars légendaires : nombres d\'étoiles croissants, entre 1 et 18.',true);
- const defis={};for(const d of DEFIS){const v=[0,1,2].map(i=>N($(`#pD_${d.id}_${i}`).value));if(!(v[0]>0&&v[1]>v[0]&&v[2]>v[1]))return toast(`${d.nom} : les paliers doivent augmenter (1★ < 2★ < 3★).`,true);defis[d.id]=v}
- CFG=R_.clean({xp:{joue:N($('#pJoue').value),victoire:N($('#pVict').value),bonus:N($('#pBonus').value),maxObs:Math.max(1,N($('#pMaxObs').value)),obsMatch:N($('#pObsM').value),obsBonus:N($('#pObsB').value)},defis,legendes,ecart:[0,1,2].map(i=>[N($('#pE'+i).value),N($('#pX'+i).value)]),seuils:s,acts});
+ lireDefis();const maxE=DEFL.length*3;
+ const legendes=[0,1,2,3].map(i=>N($('#pL'+i).value));if(!legendes.every((v,i)=>v>0&&v<=maxE&&(!i||v>legendes[i-1])))return toast(`Avatars légendaires : nombres d'étoiles croissants, entre 1 et ${maxE}.`,true);
+ const defis={};for(const d of DEFL){const v=d.p;if(!d.nom)return toast('Chaque défi doit avoir un titre.',true);if(!(v[0]>0&&v[1]>v[0]&&v[2]>v[1]))return toast(`${d.nom} : les paliers doivent augmenter (1★ < 2★ < 3★).`,true);if(R_.DEFIS_DEF[d.id])defis[d.id]=v.slice()}
+ CFG=R_.clean({xp:{joue:N($('#pJoue').value),victoire:N($('#pVict').value),bonus:N($('#pBonus').value),maxObs:Math.max(1,N($('#pMaxObs').value)),obsMatch:N($('#pObsM').value),obsBonus:N($('#pObsB').value)},defis,defList:DEFL,legendes,ecart:[0,1,2].map(i=>[N($('#pE'+i).value),N($('#pX'+i).value)]),seuils:s,acts});
  saveCfg();compute();renderWho();renderReglages();toast('Réglages enregistrés. Pensez à redonner le fichier de réglages aux élèves.')};
+/* Défis spéciaux : titre, description ({n} = nombre du palier), paliers ; ajout / suppression des défis ajoutés */
+let DEFL=[];
+const optMes=t=>Object.entries(MESURES).map(([k,m])=>`<option value="${k}" ${k===t?'selected':''}>${esc(m.lib)}</option>`).join('');
+function renderDefisEdit(){syncAvatars({defList:DEFL});
+ $('#pDefis').innerHTML=DEFL.map((d,j)=>{const base=!!R_.DEFIS_DEF[d.id],m=MESURES[d.t],av=AVATARS.find(a=>a.defi===d.id);
+  return `<div class="defrow ${base?'':'perso'}" data-j="${j}"><div class="defhd">${av?`<span class="defav">${avatarSVG(av,{k:'pr'+j,stars:0})}</span>`:''}<label class="f defnom">Titre<input type="text" maxlength="40" data-k="nom" value="${esc(d.nom)}"></label>${base?'':`<button type="button" class="btn g defdel" data-del="${j}" title="Supprimer ce défi">🗑</button>`}</div>
+  <label class="f">Mesure${base?` <small class="mut">(défi d'origine)</small>`:''}${base?`<input type="text" value="${esc(m.lib)}" disabled>`:`<select data-k="t">${optMes(d.t)}</select>`}</label>
+  <label class="f">Description <small class="mut">({n} = nombre du palier)</small><input type="text" maxlength="120" data-k="desc" value="${esc(d.desc)}" placeholder="${esc(m.tpl)}"></label>
+  <div class="defin">${[0,1,2].map(i=>`<label>${'★'.repeat(i+1)}<input type="number" min="1" data-p="${i}" value="${d.p[i]}" aria-label="${esc(d.nom)}, ${i+1} étoile(s)"></label>`).join('')}</div></div>`}).join('')+
+  (DEFL.length<MAX_DEFIS?`<button type="button" class="btn defadd" id="pDefAdd">➕ Ajouter un défi</button>`:'');
+ $('#pLegMax').textContent=DEFL.length*3;
+ const ad=$('#pDefAdd');if(ad)ad.onclick=()=>{lireDefis();let n=1;while(DEFL.some(d=>d.id==='p'+n))n++;
+  DEFL.push({id:'p'+n,t:'victoires',nom:'Nouveau défi '+n,desc:'',p:[5,10,20]});renderDefisEdit();
+  const r=$$('#pDefis .defrow');const last=r[r.length-1];last.scrollIntoView({block:'center',behavior:'smooth'});last.querySelector('[data-k=nom]').select()};
+ $$('#pDefis [data-del]').forEach(b=>b.onclick=async()=>{lireDefis();const d=DEFL[+b.dataset.del];
+  const v=await modal(`<h2>Supprimer le défi « ${esc(d.nom)} » ?</h2><p>Il disparaît de l'appli des élèves dès qu'ils reçoivent le nouveau fichier de réglages, avec son avatar et ses étoiles.</p>`,[{t:'Supprimer',v:1},{t:'Annuler',v:0,cls:'g'}]);
+  if(v){DEFL.splice(+b.dataset.del,1);renderDefisEdit()}});
+ $$('#pDefis select[data-k=t]').forEach(s=>s.onchange=()=>{lireDefis();renderDefisEdit()})}
+function lireDefis(){$$('#pDefis .defrow').forEach(r=>{const d=DEFL[+r.dataset.j];if(!d)return;
+ const g=k=>r.querySelector(`[data-k=${k}]`);d.nom=g('nom').value.trim();d.desc=g('desc').value.trim();if(g('t'))d.t=g('t').value;
+ d.p=[0,1,2].map(i=>N(r.querySelector(`[data-p="${i}"]`).value))})}
 $('#gReset').onclick=async()=>{const v=await modal('<h2>Réglages par défaut ?</h2><p>Les bonus BallStar et le barème reviennent aux valeurs de départ. L\'XP de tous les élèves est recalculée.</p>',[{t:'Rétablir',v:1},{t:'Annuler',v:0,cls:'g'}]);
  if(v){CFG=R_.clean(R_.DEF);saveCfg();compute();renderWho();renderReglages();toast('Réglages par défaut rétablis')}};
 /* QR code des réglages (EPS-BS1) : l'élève le scanne dans Ball Star (Arène → Importer les règles du prof). */

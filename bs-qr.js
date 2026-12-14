@@ -20,7 +20,10 @@ function lire(txt,pre){txt=String(txt||'').trim();
 
 /* ───── Réglages prof → élève ───── */
 function encoderReglages(cfg){cfg=R.clean(cfg);const D=R.clean(R.DEF),x=cfg.xp;
- const b={v:1,x:[x.joue,x.victoire,x.bonus,x.maxObs,x.obsMatch,x.obsBonus],e:cfg.ecart,s:cfg.seuils.slice(1)};
+ const b={v:1,x:[x.joue,x.victoire,x.bonus,x.maxObs,x.obsMatch,x.obsBonus],e:cfg.ecart,s:[cfg.seuils[1],cfg.seuils[2],cfg.seuils[5]]};
+ /* v2.9 : Platine / Diamant (n) et défis renommés ou ajoutés (l) — ignorés sans risque par les anciennes versions */
+ {const v=R.clean({...cfg,seuils:[0,cfg.seuils[1],cfg.seuils[2],cfg.seuils[5]]}).seuils;if(v[3]!==cfg.seuils[3]||v[4]!==cfg.seuils[4])b.n=[cfg.seuils[3],cfg.seuils[4]]}
+ {const l=cfg.defList.filter(d=>{const o=D.defList.find(z=>z.id===d.id);return!o||o.nom!==d.nom||d.desc}).map(d=>[d.id,d.t,d.nom,d.desc,d.p]);if(l.length||cfg.defList.length!==D.defList.length)b.l=l}
  if(!same(cfg.defis,D.defis))b.d=cfg.defis;if(!same(cfg.legendes,D.legendes))b.g=cfg.legendes;
  const a={};ACTS.forEach((A,i)=>{const c=cfg.acts[A.n],o={};if(!same(c.obs,D.acts[A.n].obs))o.o=c.obs;
   if(c.impose){const j=c.obs.indexOf(c.impose);o.i=j>=0?j+1:c.impose}if(Object.keys(o).length)a[i]=o});
@@ -30,7 +33,8 @@ function decoderReglages(txt){const b=lire(txt,P_CFG);if(b.v!==1||!Array.isArray
  const D=R.clean(R.DEF),acts={};
  ACTS.forEach((A,i)=>{const o=(b.a||{})[i]||{},obs=Array.isArray(o.o)&&o.o.length?o.o:D.acts[A.n].obs;
   acts[A.n]={obs,impose:o.i==null?'':(typeof o.i==='number'?(obs[o.i-1]||''):String(o.i))}});
- const x=b.x;return R.clean({xp:{joue:x[0],victoire:x[1],bonus:x[2],maxObs:x[3],obsMatch:x[4],obsBonus:x[5]},ecart:b.e,seuils:[0,...(b.s||[])],defis:b.d||D.defis,legendes:b.g||D.legendes,acts})}
+ const x=b.x;return R.clean({xp:{joue:x[0],victoire:x[1],bonus:x[2],maxObs:x[3],obsMatch:x[4],obsBonus:x[5]},ecart:b.e,seuils:b.n&&(b.s||[]).length===3?[0,b.s[0],b.s[1],b.n[0],b.n[1],b.s[2]]:[0,...(b.s||[])],defis:b.d||D.defis,legendes:b.g||D.legendes,acts,
+  defList:Array.isArray(b.l)?b.l.map(([id,t,nom,desc,p])=>({id,t,nom,desc,p})):undefined})}
 
 /* ───── Bilan d'une séance élève → prof ───── */
 const SAISIE={'Après le match':'A','Direct':'D','Direct (observé)':'O'},SAISIE_INV={A:'Après le match',D:'Direct',O:'Direct (observé)'};
