@@ -10,13 +10,13 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 const ACTS=[{n:'Tennis de table',e:'🏓'},{n:'Badminton',e:'🏸'},{n:'Tennis',e:'🎾'},{n:'Pickleball',e:'🥒'},{n:'Padel',e:'🪟'},{n:'Boxe française',e:'🥊'},{n:'Lutte',e:'🤼'},{n:'Judo',e:'🥋'}];
-const NIV=['Bronze','Argent','Or','Star'];
+const NIV=['Bronze','Argent','Or','Platine','Diamant','Star'];
 /* Défis spéciaux : 3 paliers (1, 2, 3 étoiles). La 1re étoile débloque l'avatar ; les suivantes ajoutent des étoiles dessus. */
 const DEFIS_DEF={combo:[4,7,10],globe:[6,10,15],lynx:[20,50,100],turbo:[15,35,60],titan:[3,8,15],zen:[5,10,15]};
 /* Avatars légendaires : débloqués par le total d'étoiles gagnées dans les défis (sur 18). */
 const LEGENDES_DEF=[6,10,14,18];
 /* Bonus BallStar par défaut : actions motrices valorisées pendant les matchs-défis (10 par APSA). */
-const DEF={xp:{joue:10,victoire:25,bonus:5,maxObs:5,obsMatch:20,obsBonus:2},ecart:[[3,5],[6,10],[10,15]],seuils:[0,500,1000,1500],defis:DEFIS_DEF,legendes:LEGENDES_DEF,
+const DEF={xp:{joue:10,victoire:25,bonus:5,maxObs:5,obsMatch:20,obsBonus:2},ecart:[[3,5],[6,10],[10,15]],seuils:[0,500,1000,1150,1350,1500],defis:DEFIS_DEF,legendes:LEGENDES_DEF,
  acts:{
   'Tennis de table':{impose:'',obs:['Varier la longueur du service','Gagner le point au service','Gagner le point balle envoyée à droite','Gagner le point balle envoyée à gauche','Réaliser un coup droit offensif (balle accélérée)','Réaliser un revers offensif (balle accélérée)','Alterner droite, gauche et droite','Réaliser une balle courte (amorti)','Réaliser une frappe rapide (smash)','Marquer sur une balle placée']},
   'Badminton':{impose:'',obs:['Marquer sur un service court','Marquer sur un service long','Réaliser un dégagement','Réaliser un amorti','Réaliser un smash','Jouer un volant croisé','Alterner avant, arrière et avant','Réaliser un contre-amorti','Se replacer après une frappe','Marquer dans un espace libre']},
@@ -34,14 +34,30 @@ function lienNuage(u){u=String(u||'').trim();if(!u)return'';try{const x=new URL(
 function clean(c){c=c||{};const d=clone(DEF),x=c.xp||{};
  const out={xp:{joue:N(x.joue??d.xp.joue),victoire:N(x.victoire??d.xp.victoire),bonus:N(x.bonus??d.xp.bonus),maxObs:Math.max(1,N(x.maxObs??d.xp.maxObs)),obsMatch:N(x.obsMatch??d.xp.obsMatch),obsBonus:N(x.obsBonus??d.xp.obsBonus)},
   ecart:(Array.isArray(c.ecart)?c.ecart:d.ecart).map(e=>[N(e[0]),N(e[1])]).filter(e=>e[0]>0).sort((a,b)=>a[0]-b[0]),
-  seuils:Array.isArray(c.seuils)&&c.seuils.length===4?[0,N(c.seuils[1]),N(c.seuils[2]),N(c.seuils[3])]:d.seuils,defis:{},legendes:[],acts:{}};
+  seuils:seuils6(c.seuils,d.seuils),defis:{},legendes:[],acts:{}};
  {const v=c.legendes;out.legendes=Array.isArray(v)&&v.length===4&&v.every(z=>N(z)>0)?v.map(N):LEGENDES_DEF.slice()}
+ const okP=v=>Array.isArray(v)&&v.length===3&&v.every(z=>N(z)>0)&&N(v[1])>N(v[0])&&N(v[2])>N(v[1]);
  for(const k of Object.keys(DEFIS_DEF)){const v=(c.defis||{})[k];out.defis[k]=Array.isArray(v)&&v.length===3&&v.every(z=>N(z)>0)?v.map(N):DEFIS_DEF[k].slice()}
  for(const a of ACTS){const s=(c.acts||{})[a.n]||{},obs=Array.isArray(s.obs)&&s.obs.length?[...new Set(s.obs.map(o=>String(o).trim()).filter(Boolean))]:d.acts[a.n].obs;
   out.acts[a.n]={impose:String(s.impose||'').trim(),obs}}
  /* Envoi vers Nuage (facultatif) : lien de partage « dépôt de fichiers » saisi par le prof. Vide par défaut. */
  out.nuage=lienNuage(c.nuage);out.nuageMdp=!!out.nuage&&!!c.nuageMdp; /* le mot de passe lui-même n'est jamais dans les réglages : l'élève le tape à l'envoi */
+ /* Liste des défis : les 6 d'origine (titre / description modifiables) puis les défis ajoutés par le prof */
+ const src=Array.isArray(c.defList)?c.defList:[],txt=(v,m)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,m);
+ out.defList=DEFIS_BASE.map(b=>{const s=src.find(z=>z&&z.id===b.id)||{};return{id:b.id,t:b.id,nom:txt(s.nom,40)||b.nom,desc:txt(s.desc,120),p:out.defis[b.id].slice()}});
+ const vus=new Set(out.defList.map(x=>x.id));
+ for(const s of src){if(!s||out.defList.length>=MAX_DEFIS)break;const id=String(s.id||'').replace(/[^a-z0-9_]/gi,'').slice(0,16);
+  if(!id||vus.has(id)||!MESURES[s.t])continue;vus.add(id);
+  out.defList.push({id,t:s.t,nom:txt(s.nom,40)||MESURES[s.t].lib,desc:txt(s.desc,120),p:okP(s.p)?s.p.map(N):[5,10,20]})}
  return out}
+/* Seuils des 6 niveaux.  Ancien format (4 niveaux : Bronze, Argent, Or, Star) : Platine et Diamant sont placés entre Or et Star,
+   le seuil de Star ne bouge pas (aucun élève ne perd son niveau). */
+const r50=v=>Math.round(v/50)*50;
+function interSeuils(or,star){const a=r50(or+(star-or)/3),b=r50(or+2*(star-or)/3);return a>or&&b>a&&star>b?[a,b]:[or+1,or+2]}
+function seuils6(s,def){if(!Array.isArray(s))return def.slice();const v=s.map(N);
+ if(v.length===4&&v[1]>0&&v[2]>v[1]&&v[3]>v[2])return[0,v[1],v[2],...interSeuils(v[2],v[3]),v[3]];
+ if(v.length===6&&v[1]>0&&v[2]>v[1]&&v[5]>v[2]){if(!(v[3]>v[2]&&v[4]>v[3]&&v[5]>v[4]))[v[3],v[4]]=interSeuils(v[2],v[5]);return[0,v[1],v[2],v[3],v[4],v[5]]}
+ return def.slice()}
 const isDefault=c=>JSON.stringify(clean(c))===JSON.stringify(clean(DEF));
 
 /* Code de contrôle (empreinte du contenu des réglages). */
@@ -50,7 +66,11 @@ function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++)
  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
  return(4294967296*(2097151&h2)+(h1>>>0)).toString(36).toUpperCase().padStart(11,'0')}
 /* Les XP d'observateur (ajoutés en v1.8) ne changent pas le code quand ils gardent leur valeur par défaut : les anciens fichiers restent valables. */
-const signe=c=>{const k=clean(c);if(k.xp.obsMatch===DEF.xp.obsMatch&&k.xp.obsBonus===DEF.xp.obsBonus){delete k.xp.obsMatch;delete k.xp.obsBonus}if(!k.nuage){delete k.nuage;delete k.nuageMdp}return hash(SALT+JSON.stringify(k))};
+/* v2.9 : les défis modifiés/ajoutés et les seuils Platine/Diamant n'entrent dans le code que s'ils changent quelque chose : un réglage
+   qui ne s'en sert pas garde exactement le même code qu'avant (les réglages déjà enregistrés chez les élèves restent valables). */
+const vueAncienne=k=>{if(k.defList.every(x=>!x.desc&&DEFIS_BASE.some(b=>b.id===x.id&&b.nom===x.nom)))delete k.defList;
+ const s=k.seuils,i=interSeuils(s[2],s[5]);if(s[3]===i[0]&&s[4]===i[1])k.seuils=[0,s[1],s[2],s[5]];return k};
+const signe=c=>{const k=vueAncienne(clean(c));if(k.xp.obsMatch===DEF.xp.obsMatch&&k.xp.obsBonus===DEF.xp.obsBonus){delete k.xp.obsMatch;delete k.xp.obsBonus}if(!k.nuage){delete k.nuage;delete k.nuageMdp}return hash(SALT+JSON.stringify(k))};
 const codeCourt=c=>isDefault(c)?'Défaut':signe(c).slice(-6);
 
 /* XP d'un match.  nObs = nombre d'observables validés pendant le match (compté jusqu'au maximum fixé par le prof). */
@@ -70,16 +90,30 @@ const nbObs=r=>r['Observables validés']!=null&&r['Observables validés']!==''?M
 const isOk=r=>nbObs(r)>0;
 const sortRows=rows=>[...rows].sort((a,b)=>(String(a.Date)+String(a.Heure||'')).localeCompare(String(b.Date)+String(b.Heure||'')));
 function streak(rows,f){let m=0,c=0;for(const r of rows){if(f(r)){c++;m=Math.max(m,c)}else c=0}return m}
-const DEFIS=[
- {id:'combo',nom:'Série de feu',desc:n=>`Gagner ${n} matchs d'affilée`,val:(R)=>streak(R,isWin)},
- {id:'globe',nom:'Tour du monde',desc:n=>`Affronter ${n} adversaires différents`,val:(R)=>new Set(R.map(r=>norm(r.Adversaire)).filter(Boolean)).size},
- {id:'lynx',nom:'Œil de lynx',desc:n=>`Faire valider ${n} bonus BallStar`,val:(R,cfg)=>R.reduce((s,r)=>s+Math.min(nbObs(r),cfg.xp.maxObs),0)},
- {id:'turbo',nom:'Increvable',desc:n=>`Jouer ${n} matchs`,val:(R)=>R.length},
- {id:'titan',nom:'Rouleau compresseur',desc:n=>n>1?`Gagner ${n} matchs avec le plus gros bonus d'écart`:"Gagner un match avec le plus gros bonus d'écart",val:(R,cfg)=>{const m=maxEcartXP(cfg);return m>0?R.filter(r=>isWin(r)&&N(r['XP écart'])>=m).length:0}},
- {id:'zen',nom:'Maîtrise totale',desc:n=>`Valider au moins un bonus BallStar ${n} matchs d'affilée`,val:(R)=>streak(R,isOk)}
-];
+/* Défis (v2.9 élève / v1.13 prof) : le prof peut changer le titre et la description de chaque défi, et en AJOUTER.
+   Un défi = {id, t (ce qu'il mesure), nom, desc (modèle de texte avec {n} ; vide = texte par défaut), p (3 paliers)}.
+   Les 6 défis d'origine sont toujours présents (leur avatar est dessiné) ; les défis ajoutés reçoivent un avatar généré. */
+const MESURES={
+ combo:{lib:"Victoires d'affilée",tpl:"Gagner {n} matchs d'affilée",val:(R)=>streak(R,isWin)},
+ globe:{lib:'Adversaires différents',tpl:'Affronter {n} adversaires différents',val:(R)=>new Set(R.map(r=>norm(r.Adversaire)).filter(Boolean)).size},
+ lynx:{lib:'Bonus BallStar validés',tpl:'Faire valider {n} bonus BallStar',val:(R,cfg)=>R.reduce((s,r)=>s+Math.min(nbObs(r),cfg.xp.maxObs),0)},
+ turbo:{lib:'Matchs joués',tpl:'Jouer {n} matchs',val:(R)=>R.length},
+ titan:{lib:"Victoires avec le plus gros bonus d'écart",tpl:"Gagner {n} matchs avec le plus gros bonus d'écart",fn:n=>n>1?`Gagner ${n} matchs avec le plus gros bonus d'écart`:"Gagner un match avec le plus gros bonus d'écart",val:(R,cfg)=>{const m=maxEcartXP(cfg);return m>0?R.filter(r=>isWin(r)&&N(r['XP écart'])>=m).length:0}},
+ zen:{lib:"Matchs d'affilée avec un bonus validé",tpl:"Valider au moins un bonus BallStar {n} matchs d'affilée",val:(R)=>streak(R,isOk)},
+ victoires:{lib:'Victoires (au total)',tpl:'Gagner {n} matchs',val:(R)=>R.filter(isWin).length},
+ observes:{lib:'Matchs observés',tpl:'Observer {n} matchs de camarades',val:(R,cfg,O)=>(O||[]).length}
+};
+const DEFIS_BASE=[{id:'combo',nom:'Série de feu'},{id:'globe',nom:'Tour du monde'},{id:'lynx',nom:'Œil de lynx'},{id:'turbo',nom:'Increvable'},{id:'titan',nom:'Rouleau compresseur'},{id:'zen',nom:'Maîtrise totale'}];
+const MAX_DEFIS=12;
+const remplir=(tpl,n)=>{tpl=String(tpl);return tpl.includes('{n}')?tpl.split('{n}').join(n):`${tpl} (${n})`};
+/* Défi « vivant » (avec ses fonctions) à partir d'une entrée de cfg.defList */
+function defiVivant(x){const m=MESURES[x.t]||MESURES.turbo;
+ return{id:x.id,t:x.t,nom:x.nom,tpl:x.desc||m.tpl,perso:!DEFIS_BASE.some(b=>b.id===x.id),desc:n=>x.desc?remplir(x.desc,n):(m.fn?m.fn(n):remplir(m.tpl,n)),val:(R,cfg,O)=>m.val(R,cfg,O),p:x.p}}
+const defisOf=cfg=>(cfg&&Array.isArray(cfg.defList)?cfg.defList:clean(cfg).defList).map(defiVivant);
+/* Compatibilité : les 6 défis d'origine, comme avant */
+const DEFIS=DEFIS_BASE.map(b=>defiVivant({id:b.id,t:b.id,nom:b.nom,desc:'',p:DEFIS_DEF[b.id]}));
 /* État d'un défi : étoiles gagnées (0 à 3), palier suivant. */
-function etatDefi(d,cfg,R){const p=cfg.defis[d.id],v=d.val(R,cfg),etoiles=p.filter(b=>v>=b).length,cible=etoiles<3?p[etoiles]:p[2];
+function etatDefi(d,cfg,R,O){const p=d.p||cfg.defis[d.id],v=d.val(R,cfg,O),etoiles=p.filter(b=>v>=b).length,cible=etoiles<3?p[etoiles]:p[2];
  return{...d,paliers:p,v,etoiles,done:etoiles>0,cible,texte:d.desc(cible),textes:p.map(n=>d.desc(n))}}
 
 /* Progression d'un élève.  recalc:true → l'XP de chaque match est recalculée avec cfg (interface prof). */
@@ -96,7 +130,7 @@ function progression(cfg,rows,opt){opt=opt||{};let T=sortRows(rows);
  let cum=0;T=T.map(r=>{cum+=N(r['XP gagnée']);return{...r,_cum:cum}});
  const R=T.filter(r=>!isObsRow(r)),O=T.filter(isObsRow);
  const xp=cum,lvl=levelOf(cfg,xp);
- const defis=DEFIS.map(d=>etatDefi(d,cfg,R));
+ const defis=defisOf(cfg).map(d=>etatDefi(d,cfg,R,O));
  const w=R.filter(isWin).length,l=R.filter(isLoss).length,ok=R.filter(isOk).length,obs=R.reduce((s,r)=>s+nbObs(r),0),etoiles=defis.reduce((s,d)=>s+d.etoiles,0);
  const declare=rows.reduce((s,r)=>s+N(r['XP gagnée']),0),xpObs=O.reduce((s,r)=>s+N(r['XP gagnée']),0);
  return{T,R,O,xp,xpObs,lvl,defis,w,l,ok,obs,etoiles,n:R.length,declare}}
@@ -126,8 +160,9 @@ function decodeMatch(code,cfg){code=String(code||'').trim();
 /* Fichier de réglages (feuille BallStar_Config) */
 const CFG_SHEET='BallStar_Config';
 function versLignes(cfg){cfg=clean(cfg);const r=[['Paramètre','Activité','Valeur','XP'],['XP match joué','','',cfg.xp.joue],['XP victoire','','',cfg.xp.victoire],['XP par bonus BallStar validé','','',cfg.xp.bonus],['Bonus BallStar comptés par match (maximum)','',cfg.xp.maxObs,''],['XP observateur par match observé','','',cfg.xp.obsMatch],['XP observateur par bonus saisi','','',cfg.xp.obsBonus]];
- cfg.ecart.forEach(e=>r.push(['Bonus écart','',e[0],e[1]]));[1,2,3].forEach(i=>r.push(['Seuil niveau',NIV[i],cfg.seuils[i],'']));
- DEFIS.forEach(d=>cfg.defis[d.id].forEach((v,i)=>r.push(['Défi '+(i+1)+' étoile'+(i?'s':''),d.nom,v,''])));
+ cfg.ecart.forEach(e=>r.push(['Bonus écart','',e[0],e[1]]));[1,2,3,4,5].forEach(i=>r.push(['Seuil niveau',NIV[i],cfg.seuils[i],'']));
+ cfg.defList.forEach(d=>{r.push(['Défi',d.id,d.nom,d.t]);if(d.desc)r.push(['Défi description',d.id,d.desc,'']);
+  d.p.forEach((v,i)=>r.push(['Défi '+(i+1)+' étoile'+(i?'s':''),d.nom,v,d.id]))});
  cfg.legendes.forEach((v,i)=>r.push(['Avatar légendaire',String(i+1),v,'']));
  if(cfg.nuage){r.push(['Lien Nuage','',cfg.nuage,'']);if(cfg.nuageMdp)r.push(['Mot de passe Nuage demandé','','Oui',''])}
  ACTS.forEach(a=>{const c=cfg.acts[a.n];c.obs.forEach(o=>r.push(['Bonus BallStar',a.n,o,'']));if(c.impose)r.push(['Bonus BallStar imposé',a.n,c.impose,''])});
@@ -139,10 +174,10 @@ function versLignes(cfg){cfg=clean(cfg);const r=[['Paramètre','Activité','Vale
 const cellTxt=v=>{if(v==null)return'';if(typeof v==='number')return String(v);const t=String(v).normalize('NFC').trim();return /^-?\d+(\.\d+)?$/.test(t)?String(Number(t)):t};
 function signeLignes(rows){return hash(SALT+'R2'+rows.filter(r=>r&&!norm(r[0]).startsWith('codedecontrole')).map(r=>Array.from(r,cellTxt).slice(0,4).join('\u001f')).join('\u001e'))}
 /* Fichiers des versions 2.0 (lien Nuage + champ mot de passe) : encore acceptés. */
-function signe20(cfg,pw){const k=clean(cfg);if(k.xp.obsMatch===DEF.xp.obsMatch&&k.xp.obsBonus===DEF.xp.obsBonus){delete k.xp.obsMatch;delete k.xp.obsBonus}
+function signe20(cfg,pw){const k=vueAncienne(clean(cfg));if(k.xp.obsMatch===DEF.xp.obsMatch&&k.xp.obsBonus===DEF.xp.obsBonus){delete k.xp.obsMatch;delete k.xp.obsBonus}
  delete k.nuageMdp;if(!k.nuage)delete k.nuage;else k.nuagePw=String(pw||'').trim();return hash(SALT+JSON.stringify(k))}
 /* Lit la feuille ; retourne {cfg, valide} — valide=false si le code de contrôle manque ou ne correspond pas. */
-function depuisLignes(rows){const c={xp:{},ecart:[],seuils:[0,0,0,0],acts:{},defis:{},legendes:[0,0,0,0]};let code='',codeR2='',seen=0,pw20='';
+function depuisLignes(rows){const c={xp:{},ecart:[],seuils:[0,0,0,0,0,0],acts:{},defis:{},legendes:[0,0,0,0],defList:[]};const dl=id=>c.defList.find(z=>z.id===id);let code='',codeR2='',seen=0,pw20='';
  for(const row of rows.slice(1)){const [p,a,v,x]=Array.from(row||[],z=>z==null?'':z),k=norm(p),act=ACTS.find(z=>norm(z.n)===norm(a));
   if(k==='xpmatchjoue'){c.xp.joue=N(x);seen++}else if(k==='xpvictoire'){c.xp.victoire=N(x);seen++}else if(k==='xpobservablereussi'||k==='xpparobservablevalide'||k==='xpparbonusballstarvalide'){c.xp.bonus=N(x);seen++}
   else if(k.startsWith('observablescomptes')||k.startsWith('bonusballstarcomptes')){c.xp.maxObs=N(v);seen++}
@@ -152,7 +187,11 @@ function depuisLignes(rows){const c={xp:{},ecart:[],seuils:[0,0,0,0],acts:{},def
   else if(k==='motdepassenuagedemande'){c.nuageMdp=norm(v)==='oui';seen++}
   else if(k==='motdepassenuage'){pw20=String(v).trim();c.nuageMdp=!!pw20}
   else if(k==='avatarlegendaire'){const i=N(a)-1;if(i>=0&&i<4){c.legendes[i]=N(v);seen++}}
-  else if(/^defi[123]etoiles?$/.test(k)){const d=DEFIS.find(z=>norm(z.nom)===norm(a));if(d){c.defis=c.defis||{};(c.defis[d.id]=c.defis[d.id]||[0,0,0])[N(k[4])-1]=N(v);seen++}}
+  else if(k==='defi'){const id=String(a).trim();if(id&&!dl(id))c.defList.push({id,t:String(x).trim()||id,nom:String(v).trim(),desc:'',p:[0,0,0]});seen++}
+  else if(k==='defidescription'){const d=dl(String(a).trim());if(d)d.desc=String(v).trim();seen++}
+  else if(/^defi[123]etoiles?$/.test(k)){const j=N(k[4])-1,d=dl(String(x).trim())||c.defList.find(z=>norm(z.nom)===norm(a));
+   if(d){d.p[j]=N(v);if(c.defis[d.id]||DEFIS_DEF[d.id])(c.defis[d.id]=c.defis[d.id]||[0,0,0])[j]=N(v);seen++}
+   else{const b=DEFIS.find(z=>norm(z.nom)===norm(a));if(b){(c.defis[b.id]=c.defis[b.id]||[0,0,0])[j]=N(v);seen++}}}
   else if(k==='bonusecart'){c.ecart.push([N(v),N(x)]);seen++}
   else if(k==='seuilniveau'){const i=NIV.findIndex(n=>norm(n)===norm(a));if(i>0){c.seuils[i]=N(v);seen++}}
   else if((k==='observable'||k==='bonusballstar')&&act&&String(v).trim()){c.acts[act.n]=c.acts[act.n]||{obs:[],impose:''};c.acts[act.n].obs.push(String(v).trim());seen++}
@@ -161,7 +200,9 @@ function depuisLignes(rows){const c={xp:{},ecart:[],seuils:[0,0,0,0],acts:{},def
   else if(k==='codedecontroler2')codeR2=String(v).trim()}
  if(!seen)throw new Error('aucun réglage reconnu');
  if(!c.seuils[1])c.seuils=DEF.seuils.slice();
+ if(!c.seuils[3]&&!c.seuils[4])c.seuils=[0,c.seuils[1],c.seuils[2],c.seuils[5]];   /* ancien fichier (4 niveaux) */
+ for(const d of c.defList)if(DEFIS_DEF[d.id]&&!c.defis[d.id])c.defis[d.id]=d.p.slice();
  const cfg=clean(c);return{cfg,valide:(!!codeR2&&codeR2===signeLignes(rows))||(!!code&&(code===signe(cfg)||code===signe20(cfg,pw20)))}}
 
-window.BSRULES={hashTxt:t=>hash(SALT+t),lienNuage,isObsRow,obsXP,encodeMatch,decodeMatch,ACTS,NIV,DEF,DEFIS,DEFIS_DEF,LEGENDES_DEF,etatDefi,nbObs,clean,isDefault,signe,codeCourt,calcXP,levelOf,maxEcartXP,isWin,isLoss,isOk,sortRows,progression,CFG_SHEET,versLignes,depuisLignes,norm,N};
+window.BSRULES={hashTxt:t=>hash(SALT+t),lienNuage,isObsRow,obsXP,encodeMatch,decodeMatch,ACTS,NIV,DEF,DEFIS,DEFIS_DEF,DEFIS_BASE,MESURES,MAX_DEFIS,defisOf,LEGENDES_DEF,etatDefi,nbObs,clean,isDefault,signe,codeCourt,calcXP,levelOf,maxEcartXP,isWin,isLoss,isOk,sortRows,progression,CFG_SHEET,versLignes,depuisLignes,norm,N};
 })();

@@ -4,10 +4,10 @@ Interface professeur de Ball Star, le challenge XP des sports de raquette et de 
 Dépôt conseillé : `BallStar_Prof` → https://vinztoc.github.io/BallStar_Prof/ (même domaine que MesAppsEPS Prof : base locale « MesAppsEPS » partagée).
 
 ## Fonctions
-1. **Réglages du jeu** (seul endroit où ils se modifient) : XP par match joué, victoire, bonus BallStar validé (et nombre maximum compté par match), bonus d'écart (3 paliers), seuils Argent / Or / Star, paliers 1★ / 2★ / 3★ des 6 défis, seuils des 4 avatars légendaires, bonus BallStar par activité (8 APSA, 10 bonus chacune par défaut), bonus imposé à la classe.
+1. **Réglages du jeu** (seul endroit où ils se modifient) : XP par match joué, victoire, bonus BallStar validé (et nombre maximum compté par match), bonus d'écart (3 paliers), seuils Argent / Or / Platine / Diamant / Star (v1.13), défis spéciaux (titre, description avec {n}, paliers 1★ / 2★ / 3★ ; ajout de défis jusqu'à 12, en choisissant la mesure : victoires d'affilée, adversaires différents, bonus validés, matchs joués, victoires avec le plus gros écart, matchs d'affilée avec un bonus, victoires au total, matchs observés — chaque défi ajouté a un avatar généré), seuils des 4 avatars légendaires (sur 3 étoiles × nombre de défis), bonus BallStar par activité (8 APSA, 10 bonus chacune par défaut), bonus imposé à la classe.
 2. **Fichier de réglages pour les élèves** : `BallStar_Reglages_<code>.xlsx`. Il porte un code de contrôle : l'appli élève refuse un fichier modifié à la main.
 3. **Import des fichiers élèves** (`NOM_Prenom_Classe_BallStar.xlsx`, plusieurs à la fois) : rattachement par nom, prénom et classe à la liste de MesAppsEPS Prof, sans doublon. Option « Créer les élèves absents ».
-4. **Suivi de la classe** : classement, niveau, XP, matchs, V–D, bonus BallStar validés, étoiles de défis (sur 18), matchs confirmés.
+4. **Suivi de la classe** : classement, niveau, XP, matchs, V–D, bonus BallStar validés, étoiles de défis (sur 3 × nombre de défis), matchs confirmés.
 5. **Fiche élève** (avec la façon dont chaque match a été saisi : direct ou après le match) : courbe d'XP avec les seuils de niveau, défis et leurs étoiles, observables, détail des matchs, suppression d'un match.
 6. **Exports** : bilan de classe (.xlsx, feuilles Bilan et Matchs) et données Ball Star au format MesAppsEPS Prof.
 

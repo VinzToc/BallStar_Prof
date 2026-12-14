@@ -71,3 +71,14 @@ body{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .svwho.ok{background:rgba(60,200,120,.16)}
 .svwho:empty{display:none}
 @media print{.svwho{display:none}}
+
+/* v1.13 : défis éditables, 6 niveaux */
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:760px){.grid5{grid-template-columns:repeat(2,1fr)}}
+.defrow .f{margin-top:6px}
+.defrow.perso{border-color:var(--y);border-style:dashed}
+.defhd{display:flex;align-items:flex-end;gap:8px}
+.defhd .defnom{flex:1;margin-top:0}
+.defav{width:46px;height:46px;flex:none;display:block}.defav svg{width:46px;height:46px}
+.defdel{padding:8px 10px}
+.defadd{align-self:start;min-height:120px;border:2px dashed var(--y);background:#0003;color:var(--y);font-weight:900;font-size:1.05rem}
